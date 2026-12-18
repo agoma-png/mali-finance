@@ -183,7 +183,7 @@ label.f textarea{padding:10px 12px;min-height:110px}
   <h2>نسخة احتياطية</h2>
   <div class="acts"><button class="btn" id="bkCopy">نسخ بياناتي</button><button class="btn" id="bkImp">استيراد نسخة</button><button class="btn danger" id="wipe">مسح كل البيانات</button></div>
   <h2>تحديث التطبيق</h2>
-  <div class="card"><div class="flex"><span>الإصدار <b class="num">1.9</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
+  <div class="card"><div class="flex"><span>الإصدار <b class="num">2.0</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
  </section>
 </main>
 
@@ -244,7 +244,10 @@ let view='home', txF='all';
 
 // ---------- derived ----------
 const debtPaid=d=>(+d.paid0||0)+all('tx').filter(t=>t.debtId===d.id).reduce((s,t)=>s+(+t.amt||0),0);
-const lateLeft=d=>Math.max(0,(+d.late||0)-all('tx').filter(t=>t.debtId===d.id&&t.forM==='late').reduce((a,t)=>a+(+t.amt||0),0));
+const t0=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const isMissed=(d,m)=>+d.inst>0&&m>=debtStart(d)&&dueDateIn(debtDay(d),m)<t0()&&!debtPaidFor(d.id,m);
+function missedMonths(d){const r=[];if(!(+d.inst>0))return r;let m=debtStart(d);for(let k=0;k<240&&m<=realMk();k++,m=addM(m,1))if(isMissed(d,m))r.push(m);return r}
+const lateLeft=d=>Math.max(0,Math.min(debtLeft(d),(+d.late||0)+missedMonths(d).length*(+d.inst||0)-all('tx').filter(t=>t.debtId===d.id&&t.forM==='late').reduce((a,t)=>a+(+t.amt||0),0)));
 const COST={'بطاقة ائتمان':1,'تقسيط مشتريات':2,'قرض بنكي':3,'تمويل سيارة':4,'تمويل عقاري':5,'دين شخصي':6};
 const lateFirst=(a,b)=>(lateLeft(b)>0)-(lateLeft(a)>0);
 const stratSort=st=>st==='aval'?(a,b)=>lateFirst(a,b)||(COST[a.type]||9)-(COST[b.type]||9)||debtLeft(a)-debtLeft(b):(a,b)=>lateFirst(a,b)||debtLeft(a)-debtLeft(b);
@@ -263,7 +266,7 @@ const r2=x=>Math.round(x*100)/100;
 const instCount=d=>{const l=r2(schedLeft(d)),i=+d.inst||0;if(!(i>0&&l>0))return 0;let n=Math.floor(l/i+1e-9);if(n<1)return 1;const r=r2(l-n*i),th=(+settings().th||0)/100;return r>0.005&&r>i*th?n+1:n};
 const instFor=d=>{const n=instCount(d);return n<=1?schedLeft(d):+d.inst};
 const lastInst=d=>{const n=instCount(d);return n?schedLeft(d)-(+d.inst)*(n-1):0};
-function nextUnpaid(d){let m=debtStart(d);const lo=addM(realMk(),-12);if(m<lo)m=lo;for(let k=0;k<240;k++,m=addM(m,1))if(!debtPaidFor(d.id,m))return m;return m}
+function nextUnpaid(d){let m=debtStart(d);for(let k=0;k<480;k++,m=addM(m,1))if(!debtPaidFor(d.id,m)&&!isMissed(d,m))return m;return m}
 const fmtD=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long'});
 const fmtM=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
 const mName=m=>{const [y,mo]=m.split('-').map(Number);return fmtM.format(new Date(y,mo-1,1))};
@@ -280,14 +283,17 @@ function obligations(){
  for(const d of all('debt')){
   const pt=debtPaidFor(d.id,mk());
   if(mk()<debtStart(d)||!(+d.inst>0))continue;
-  if(!pt&&schedLeft(d)<=0)continue;
-  list.push({kind:'debt',id:d.id,name:'قسط: '+d.name,amt:pt?+pt.amt:instFor(d),day:debtDay(d),paid:!!pt});
+  const mv=!pt&&isMissed(d,mk());
+  if(mv&&mk()===realMk())continue;
+  if(!pt&&!mv&&schedLeft(d)<=0)continue;
+  list.push({kind:'debt',id:d.id,name:'قسط: '+d.name,amt:pt?+pt.amt:mv?+d.inst:instFor(d),day:debtDay(d),paid:!!pt,moved:mv});
  }
  if(mk()===realMk())for(const d of all('debt'))if(lateLeft(d)>0)list.push({kind:'late',id:d.id,name:'متأخرات: '+d.name,amt:lateLeft(d),day:0,paid:false});
  return list.sort((a,b)=>a.paid-b.paid||a.day-b.day);
 }
 function dueChip(o){
  if(o.kind==='late')return '<span class="chip warn">متأخر</span>';
+ if(o.moved)return '<span class="chip warn">انتقل للمتأخرات</span>';
  if(o.paid)return '<span class="chip ok">مدفوع</span>';
  const due=dueDateIn(o.day,mk()),t=new Date();t.setHours(0,0,0,0);
  const diff=Math.round((due-t)/864e5);
@@ -419,8 +425,8 @@ function debtForm(d){
  <div class="g2"><label class="f">مدفوع سابقاً<input name="paid0" id="dPaid" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.paid0??0)}"></label>
  <label class="f">القسط الشهري<input name="inst" id="dInst" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.inst??'')}"></label></div>
  <div class="g2"><label class="f">تاريخ القسط القادم<input name="due" id="dDue" type="date" required value="${esc(dueV)}"></label>
- <label class="f">أقساط متأخرة (ر.س)<input name="late" id="dLate" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(d.late||'')}"></label></div>
- <p class="muted" style="margin:0">يتكرر القسط كل شهر في نفس اليوم. إذا كان المتبقي لا يقسم على القسط بالضبط، يُضاف الفرق إلى آخر قسط بدل إضافة شهر جديد.</p>
+ <label class="f">متأخرات سابقة (ر.س)<input name="late" id="dLate" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(d.late||'')}"></label></div>
+ <p class="muted" style="margin:0">يتكرر القسط كل شهر في نفس اليوم. إذا كان المتبقي لا يقسم على القسط بالضبط، يُضاف الفرق إلى آخر قسط بدل إضافة شهر جديد. وإذا مرّ موعد القسط ولم يُسجَّل مدفوعاً، ينتقل مبلغه تلقائياً إلى المتأخرات من اليوم التالي. خانة «متأخرات سابقة» للمتأخرات التي كانت عليك قبل تسجيل الدين هنا.</p>
  <div class="acts"><button class="btn pri" value="ok">حفظ</button><button class="btn" value="x" formnovalidate>إلغاء</button>${ex?'<button class="btn danger" value="del" formnovalidate>حذف</button>':''}</div>`,
  fd=>put({...d,id:d.id||uid(),kind:'debt',name:fd.name.trim(),type:fd.type,total:+fd.total,paid0:+fd.paid0||0,inst:+fd.inst||0,due:fd.due,day:+fd.due.slice(8,10)||1,late:+fd.late||0}));
 }
