@@ -182,7 +182,8 @@ label.f textarea{padding:10px 12px;min-height:110px}
   <div class="card" id="efBox"></div>
   <h2>نسخة احتياطية</h2>
   <div class="acts"><button class="btn" id="bkCopy">نسخ بياناتي</button><button class="btn" id="bkImp">استيراد نسخة</button><button class="btn danger" id="wipe">مسح كل البيانات</button></div>
-  <p class="muted" id="ver" style="margin-top:18px">الإصدار 1.8 · 18 ديسمبر 2026</p>
+  <h2>تحديث التطبيق</h2>
+  <div class="card"><div class="flex"><span>الإصدار <b class="num">1.9</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
  </section>
 </main>
 
@@ -613,6 +614,8 @@ document.addEventListener('click',e=>{
   case 'fab':return txForm();
   case 'addDebt':return debtForm();
   case 'planBtn':case 'planBtn2':return openPlan();
+  case 'upd':{t.disabled=true;t.textContent='جارٍ التحديث…';cache();const u=location.href.split('#')[0].split('?')[0];
+   Promise.allSettled([fetch(u,{cache:'reload'}),fetch(u+'?v='+Date.now(),{cache:'no-store'}),fetch('manifest.json',{cache:'reload'})]).finally(()=>{try{location.reload()}catch(_){t.disabled=false;t.textContent='تحديث الآن';toast('تعذّر التحديث، أغلق التطبيق وافتحه')}});return}
   case 'addBill':return billForm();
   case 'mPrev':cur.m--;if(cur.m<1){cur.m=12;cur.y--}return render();
   case 'mNext':cur.m++;if(cur.m>12){cur.m=1;cur.y++}return render();
