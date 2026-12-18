@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مالي — إدارة المال الشخصية</title>
-<meta name="claude:search" content="تطبيق جوال باللغة العربية لإدارة المال الشخصي: تسجيل الدخل والمصروفات، متابعة الديون والأقساط، والالتزامات الشهرية مع تذكير بمواعيد الاستحقاق. فيه قسم لنظام إدارة المال مثل قاعدة 50/30/20 ونظام الجرار الستة وخطة سداد الديون بكرة الثلج. يشبه تطبيقات الميزانية الشخصية ومتتبع المصاريف.">
+<meta name="claude:search" content="تطبيق جوال باللغة العربية لإدارة المال الشخصي: تسجيل الدخل والمصروفات، متابعة الديون والأقساط، والالتزامات الشهرية مع تذكير بمواعيد الاستحقاق. فيه قسم لنظام إدارة المال مثل قاعدة 50/30/20 ونظام الجرار الستة وخطة سداد الديون بكرة الثلج، وزر يبني خطة للخروج من التعثر المالي مع ترتيب أولويات الديون. يشبه تطبيقات الميزانية الشخصية ومتتبع المصاريف.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,6 +81,7 @@ section[hidden]{display:none}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--skyd);font-weight:700}
 .search{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin:10px 0}
 dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:620px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:92vh}
+dialog{overflow:auto}dialog .plan{display:grid;gap:12px}dialog .plan h4{margin:6px 0 0;font-size:17px}dialog .plan ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}.lvl{border-radius:14px;padding:12px 14px;font-weight:700}.lvl.ok{background:light-dark(#e3f6ee,#11352a);color:var(--good)}.lvl.mid{background:light-dark(#fff1e6,#33261c);color:var(--ord)}.lvl.bad{background:light-dark(#fde8e6,#3a1c1a);color:var(--bad)}.planbtn{width:100%;margin-top:12px;min-height:52px;font-size:17px}
 dialog::backdrop{background:rgba(5,15,30,.55)}
 dialog form{padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
 dialog h3{font-size:20px}
@@ -153,6 +154,7 @@ label.f textarea{padding:10px 12px;min-height:110px}
  <section id="v-debt" hidden>
   <div class="flex"><h2>الديون والأقساط</h2><button class="btn sm" id="addDebt">+ دين جديد</button></div>
   <div class="kpis" id="debtK"></div>
+  <button class="btn pri planbtn" id="planBtn">خطة الخروج من التعثر المالي</button>
   <div class="list" id="debtList" style="margin-top:10px"></div>
  </section>
 
@@ -170,6 +172,7 @@ label.f textarea{padding:10px 12px;min-height:110px}
   <h2>خطة الخطوات المالية</h2>
   <p class="muted">ترتيب الأولويات الموصى به: تبدأ بالخطوة الحالية ولا تنتقل للتالية حتى تنهيها.</p>
   <div class="steps" id="steps"></div>
+  <button class="btn pri planbtn" id="planBtn2">اعرض خطة الخروج من التعثر المالي</button>
   <h2>استراتيجية سداد الديون</h2>
   <div class="seg" id="stratSeg"><button data-s="snow" aria-pressed="true">كرة الثلج (الأصغر أولاً)</button><button data-s="aval" aria-pressed="false">الانهيار (الأعلى فائدة)</button></div>
   <p class="muted" id="stratTxt"></p>
@@ -239,7 +242,22 @@ let view='home', txF='all';
 // ---------- derived ----------
 const debtPaid=d=>(+d.paid0||0)+all('tx').filter(t=>t.debtId===d.id).reduce((s,t)=>s+(+t.amt||0),0);
 const debtLeft=d=>Math.max(0,(+d.total||0)-debtPaid(d));
-const paidThisMonth=(key,id)=>all('tx').find(t=>t[key]===id&&inMonth(t));
+const paidThisMonth=(key,id)=>key==='debtId'?debtPaidFor(id,mk()):all('tx').find(t=>t[key]===id&&inMonth(t));
+const debtPaidFor=(id,m)=>all('tx').find(t=>t.debtId===id&&(t.forM?t.forM===m:(t.date||'').slice(0,7)===m));
+const realMk=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const addM=(m,k)=>{let [y,mo]=m.split('-').map(Number);mo+=k;y+=Math.floor((mo-1)/12);mo=((mo-1)%12+12)%12+1;return y+'-'+p2(mo)};
+const dim=(y,m)=>new Date(y,m,0).getDate();
+const debtDay=d=>d.due?+d.due.slice(8,10):(+d.day||1);
+const debtStart=d=>d.due?d.due.slice(0,7):realMk();
+const cnt=(n,one,two,few,many)=>n==1?one:n==2?two:(n%100>=3&&n%100<=10)?n+' '+few:n+' '+many;
+const dueDateIn=(day,m)=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,Math.min(day,dim(y,mo)))};
+const instCount=d=>{const l=debtLeft(d),i=+d.inst||0;return i>0&&l>0?Math.max(1,Math.floor(l/i+1e-9)):0};
+const instFor=d=>{const n=instCount(d);return n<=1?debtLeft(d):+d.inst};
+const lastInst=d=>{const n=instCount(d);return n?debtLeft(d)-(+d.inst)*(n-1):0};
+function nextUnpaid(d){let m=debtStart(d);const lo=addM(realMk(),-12);if(m<lo)m=lo;for(let k=0;k<240;k++,m=addM(m,1))if(!debtPaidFor(d.id,m))return m;return m}
+const fmtD=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long'});
+const fmtM=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
+const mName=m=>{const [y,mo]=m.split('-').map(Number);return fmtM.format(new Date(y,mo-1,1))};
 function monthTotals(){let i=0,o=0;for(const t of all('tx'))if(inMonth(t)){if(t.type==='in')i+=+t.amt||0;else o+=+t.amt||0}return {i,o}}
 function buckets(){
  const s=settings(),sys=SYS[s.sys]||SYS['503020'],{i}=monthTotals();
@@ -250,16 +268,22 @@ function buckets(){
 function obligations(){
  const list=[];
  for(const b of all('bill'))list.push({kind:'bill',id:b.id,name:b.name,amt:+b.amt,day:+b.day||1,paid:!!paidThisMonth('billId',b.id)});
- for(const d of all('debt'))if(debtLeft(d)>0&&+d.inst>0)list.push({kind:'debt',id:d.id,name:'قسط: '+d.name,amt:Math.min(+d.inst,debtLeft(d)),day:+d.day||1,paid:!!paidThisMonth('debtId',d.id)});
+ for(const d of all('debt')){
+  const pt=debtPaidFor(d.id,mk());
+  if(mk()<debtStart(d)||!(+d.inst>0))continue;
+  if(!pt&&debtLeft(d)<=0)continue;
+  list.push({kind:'debt',id:d.id,name:'قسط: '+d.name,amt:pt?+pt.amt:instFor(d),day:debtDay(d),paid:!!pt});
+ }
  return list.sort((a,b)=>a.paid-b.paid||a.day-b.day);
 }
 function dueChip(o){
  if(o.paid)return '<span class="chip ok">مدفوع</span>';
- const n=new Date(),sameM=n.getFullYear()===cur.y&&n.getMonth()+1===cur.m;
- const past=(n.getFullYear()*12+n.getMonth()+1)>(cur.y*12+cur.m);
- if(past||(sameM&&n.getDate()>o.day))return '<span class="chip warn">متأخر</span>';
- if(sameM&&o.day-n.getDate()<=3)return '<span class="chip warn">قريب</span>';
- return '<span class="chip">يوم '+o.day+'</span>';
+ const due=dueDateIn(o.day,mk()),t=new Date();t.setHours(0,0,0,0);
+ const diff=Math.round((due-t)/864e5);
+ if(diff<0)return '<span class="chip warn">متأخر</span>';
+ if(diff===0)return '<span class="chip warn">اليوم</span>';
+ if(diff<=3)return '<span class="chip warn">بعد '+diff+(diff===1?' يوم':' أيام')+'</span>';
+ return '<span class="chip">'+fmtD.format(due)+'</span>';
 }
 
 // ---------- render ----------
@@ -298,11 +322,11 @@ function render(){
  const ds=all('debt');
  const tot=ds.reduce((a,d)=>a+debtLeft(d),0),inst=ds.filter(d=>debtLeft(d)>0).reduce((a,d)=>a+(+d.inst||0),0);
  $('debtK').innerHTML=`<div class="card"><small>إجمالي المتبقي</small><b class="num">${money(tot)}</b></div><div class="card"><small>أقساط شهرية</small><b class="num">${money(inst)}</b></div>`;
- $('debtList').innerHTML=ds.length?ds.map(d=>{const paid=debtPaid(d),left=debtLeft(d),r=d.total?paid/d.total:0,ml=d.inst>0?Math.ceil(left/d.inst):null;
+ $('debtList').innerHTML=ds.length?ds.map(d=>{const paid=debtPaid(d),left=debtLeft(d),r=d.total?paid/d.total:0,ml=instCount(d),li=lastInst(d),nu=left>0&&d.inst>0?nextUnpaid(d):null,nd=nu?dueDateIn(debtDay(d),nu):null;
   return `<div class="card"><div class="flex"><div><b>${esc(d.name)}</b> <span class="chip">${esc(d.type||'')}</span></div><button class="btn sm ghost" data-ed-debt="${esc(d.id)}">تعديل</button></div>
   <div class="flex" style="margin:8px 0 6px"><span class="muted">مدفوع <span class="num">${money(paid)}</span> من <span class="num">${money(d.total)}</span></span><b class="num">${Math.round(r*100)}%</b></div>
   <div class="bar"><i style="width:${Math.min(100,r*100)}%"></i></div>
-  <div class="flex" style="margin-top:8px"><span class="muted">${left<=0?'تم السداد بالكامل':'المتبقي <b class="num">'+money(left)+'</b>'+(ml?' · نحو '+ml+' شهر':'')+(d.rate?' · فائدة '+esc(d.rate)+'%':'')}</span>${left>0?`<button class="btn sm pri" data-dpay="${esc(d.id)}">سجّل دفعة</button>`:''}</div></div>`}).join(''):'<div class="empty card">لا توجد ديون مسجّلة. أضف قرضاً أو بطاقة ائتمان أو ديناً لشخص.</div>';
+  <div class="flex" style="margin-top:8px"><span class="muted">${left<=0?'تم السداد بالكامل':'المتبقي <b class="num">'+money(left)+'</b>'+(ml?' · باقي '+cnt(ml,'قسط واحد','قسطان','أقساط','قسطاً')+(Math.abs(li-d.inst)>0.009?' (الأخير <span class="num">'+money(li)+'</span>)':''):'')+(d.rate?' · فائدة '+esc(d.rate)+'%':'')+(nd?'<br>القسط القادم: '+fmtD.format(nd)+' '+nd.getFullYear()+(ml>1?' · ينتهي '+esc(mName(addM(nu,ml-1))):''):'')}</span>${left>0?`<button class="btn sm pri" data-dpay="${esc(d.id)}">سجّل دفعة</button>`:''}</div></div>`}).join(''):'<div class="empty card">لا توجد ديون مسجّلة. أضف قرضاً أو بطاقة ائتمان أو ديناً لشخص.</div>';
  // bills
  const bs=all('bill');
  $('billSum').innerHTML=bs.length?'مجموع الالتزامات الشهرية: <b class="num">'+money(bs.reduce((a,b)=>a+(+b.amt||0),0))+'</b>':'';
@@ -372,7 +396,8 @@ function txForm(t){
  frm.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=frm.amt.value,d=frm.date.value,n=frm.note.value;frm.innerHTML=build(b.dataset.t);frm.amt.value=a;frm.date.value=d;frm.note.value=n;};
 }
 function debtForm(d){
- d=d||{type:'قرض بنكي',day:27};const ex=!!d.id;frm.onclick=null;
+ d=d||{type:'قرض بنكي'};const ex=!!d.id;frm.onclick=null;
+ const dueV=d.due||(d.day?realMk()+'-'+p2(Math.min(+d.day,28)):today());
  onDel=ex?()=>{const old=del(d.id);toast('حُذف الدين',()=>put(old))}:null;
  open(`<h3>${ex?'تعديل دين':'دين أو قرض جديد'}</h3>
  <label class="f">الاسم<input name="name" id="dName" required value="${esc(d.name||'')}" placeholder="مثال: قرض شخصي، بطاقة ائتمان، دين لأخي"></label>
@@ -380,10 +405,11 @@ function debtForm(d){
  <label class="f">المبلغ الكلي<input name="total" id="dTotal" type="text" inputmode="decimal" autocomplete="off" required value="${esc(d.total??'')}"></label></div>
  <div class="g2"><label class="f">مدفوع سابقاً<input name="paid0" id="dPaid" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.paid0??0)}"></label>
  <label class="f">القسط الشهري<input name="inst" id="dInst" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.inst??'')}"></label></div>
- <div class="g2"><label class="f">يوم الاستحقاق<input name="day" id="dDay" type="text" inputmode="numeric" autocomplete="off" value="${esc(d.day)}"></label>
+ <div class="g2"><label class="f">تاريخ القسط القادم<input name="due" id="dDue" type="date" required value="${esc(dueV)}"></label>
  <label class="f">نسبة الفائدة % (اختياري)<input name="rate" id="dRate" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.rate??'')}"></label></div>
+ <p class="muted" style="margin:0">يتكرر القسط كل شهر في نفس اليوم. إذا كان المتبقي لا يقسم على القسط بالضبط، يُضاف الفرق إلى آخر قسط بدل إضافة شهر جديد.</p>
  <div class="acts"><button class="btn pri" value="ok">حفظ</button><button class="btn" value="x" formnovalidate>إلغاء</button>${ex?'<button class="btn danger" value="del" formnovalidate>حذف</button>':''}</div>`,
- fd=>put({...d,id:d.id||uid(),kind:'debt',name:fd.name.trim(),type:fd.type,total:+fd.total,paid0:+fd.paid0||0,inst:+fd.inst||0,day:Math.min(31,Math.max(1,+fd.day||1)),rate:fd.rate===''?'':+fd.rate}));
+ fd=>put({...d,id:d.id||uid(),kind:'debt',name:fd.name.trim(),type:fd.type,total:+fd.total,paid0:+fd.paid0||0,inst:+fd.inst||0,due:fd.due,day:+fd.due.slice(8,10)||1,rate:fd.rate===''?'':+fd.rate}));
 }
 function billForm(b){
  b=b||{day:1,cat:'فواتير وخدمات'};const ex=!!b.id;frm.onclick=null;
@@ -396,15 +422,16 @@ function billForm(b){
  <div class="acts"><button class="btn pri" value="ok">حفظ</button><button class="btn" value="x" formnovalidate>إلغاء</button>${ex?'<button class="btn danger" value="del" formnovalidate>حذف</button>':''}</div>`,
  fd=>put({...b,id:b.id||uid(),kind:'bill',name:fd.name.trim(),amt:+fd.amt,day:Math.min(31,Math.max(1,+fd.day||1)),cat:fd.cat}));
 }
-function payDebtForm(d){
+function payDebtForm(d,forM){
  frm.onclick=null;onDel=null;
- const def=Math.min(+d.inst||debtLeft(d),debtLeft(d));
- const ds=new Date(),sameM=ds.getFullYear()===cur.y&&ds.getMonth()+1===cur.m;
+ const def=+d.inst>0?instFor(d):debtLeft(d);
+ const fm=forM||(+d.inst>0?nextUnpaid(d):realMk());
  open(`<h3>دفعة على: ${esc(d.name)}</h3><p class="muted" style="margin:0">المتبقي <span class="num">${money(debtLeft(d))}</span>. تُسجَّل الدفعة كمصروف بتصنيف «أقساط وديون».</p>
  <div class="g2"><label class="f">المبلغ<input name="amt" id="pAmt" type="text" inputmode="decimal" autocomplete="off" required value="${def}"></label>
- <label class="f">التاريخ<input name="date" id="pDate" type="date" required value="${sameM?today():mk()+'-'+p2(Math.min(+d.day||1,28))}"></label></div>
+ <label class="f">تاريخ الدفع<input name="date" id="pDate" type="date" required value="${today()}"></label></div>
+ ${+d.inst>0?`<label class="f">عن قسط شهر<input name="forM" id="pFor" type="month" value="${esc(fm)}"></label>`:''}
  <div class="acts"><button class="btn pri" value="ok">تسجيل الدفعة</button><button class="btn" value="x" formnovalidate>إلغاء</button></div>`,
- fd=>put({id:uid(),kind:'tx',type:'out',amt:+fd.amt,cat:'أقساط وديون',date:fd.date,note:'قسط '+d.name,debtId:d.id,ts:Date.now()}));
+ fd=>put({id:uid(),kind:'tx',type:'out',amt:+fd.amt,cat:'أقساط وديون',date:fd.date,note:'قسط '+d.name,debtId:d.id,forM:fd.forM||fd.date.slice(0,7),ts:Date.now()}));
 }
 function textForm(title,val,btn,save){
  frm.onclick=null;onDel=null;
@@ -417,7 +444,7 @@ function payToggle(kind,id){
  if(ex){del(ex.id);toast('أُلغيت الدفعة',()=>put(ex));return}
  const ds=new Date(),sameM=ds.getFullYear()===cur.y&&ds.getMonth()+1===cur.m;
  if(kind==='bill'){const b=items.get(id);put({id:uid(),kind:'tx',type:'out',amt:+b.amt,cat:b.cat,date:sameM?today():mk()+'-'+p2(Math.min(+b.day||1,28)),note:b.name,billId:id,ts:Date.now()});toast('سُجّل دفع '+b.name)}
- else payDebtForm(items.get(id));
+ else payDebtForm(items.get(id),mk());
 }
 let tt;
 function toast(msg,undo){
@@ -449,6 +476,108 @@ function demo(){
  toast('أُضيفت بيانات تجريبية. يمكنك مسحها من تبويب النظام.');
 }
 
+// ---------- recovery plan ----------
+const PRI={'تمويل عقاري':[1,'مضمون بأصل','التأخر قد يعرّضك لفقدان البيت. ادفعه كاملاً قبل أي دين آخر.'],'تمويل سيارة':[1,'مضمون بأصل','التأخر قد يعني سحب السيارة، وتحتاجها غالباً للعمل. ادفعه كاملاً.'],'قرض بنكي':[2,'قرض بنكي','التأخر يُسجَّل في سمة ويضر سجلك الائتماني. لا تتأخر، وإذا عجزت فتواصل مع البنك قبل الموعد واطلب إعادة جدولة أو تأجيل.'],'بطاقة ائتمان':[3,'تكلفة عالية','الرسوم والفوائد تتراكم كل شهر. أوقف استخدامها تماماً، وهي أفضل هدف للسداد المعجّل.'],'تقسيط مشتريات':[3,'تكلفة عالية','لا تضف أي مشتريات بالتقسيط حتى تنتهي الخطة، وسدّد القائم بانتظام.'],'دين شخصي':[4,'قابل للتفاوض','صارح صاحب الدين مبكراً واتفق معه على مبلغ شهري واقعي. لا تتجاهله ولا تعد بما لا تقدر عليه.']};
+const priOf=d=>PRI[d.type]||[3,'أخرى','سدّده بانتظام حسب الأولوية.'];
+function avgMonths(){
+ const ms=[];for(let k=0;k<6&&ms.length<3;k++){const m=addM(realMk(),-k);if(all('tx').some(t=>t.type==='in'&&t.date.slice(0,7)===m))ms.push(m)}
+ return ms;
+}
+function simulate(debts,extra,order){
+ let ds=debts.map(d=>({id:d.id,left:debtLeft(d),inst:+d.inst||0,rate:+d.rate||0})).filter(d=>d.left>0&&d.inst>0);
+ if(!ds.length)return 0;
+ const budget=ds.reduce((a,d)=>a+d.inst,0)+extra;
+ for(let m=1;m<=600;m++){
+  let pool=extra?budget:0;
+  for(const d of ds){const p=Math.min(d.inst,d.left);d.left-=p;if(extra)pool-=p}
+  if(extra){const ord=order(ds.filter(d=>d.left>0));for(const d of ord){const p=Math.min(pool,d.left);d.left-=p;pool-=p;if(pool<=0)break}}
+  ds=ds.filter(d=>d.left>0.009);if(!ds.length)return m;
+ }
+ return 600;
+}
+function planHTML(){
+ const s=settings(),ms=avgMonths(),n=ms.length||1;
+ const sumIn=m=>all('tx').filter(t=>t.type==='in'&&t.date.slice(0,7)===m).reduce((a,t)=>a+(+t.amt||0),0);
+ const isLiving=t=>t.type!=='in'&&!t.billId&&!t.debtId&&!['ادخار','استثمار','أقساط وديون'].includes(t.cat);
+ const inc=ms.reduce((a,m)=>a+sumIn(m),0)/n;
+ const living=ms.reduce((a,m)=>a+all('tx').filter(t=>isLiving(t)&&t.date.slice(0,7)===m).reduce((x,t)=>x+(+t.amt||0),0),0)/n;
+ const bills=all('bill').reduce((a,b)=>a+(+b.amt||0),0);
+ const debts=all('debt').filter(d=>debtLeft(d)>0);
+ const inst=debts.reduce((a,d)=>a+(+d.inst||0),0);
+ const total=debts.reduce((a,d)=>a+debtLeft(d),0);
+ const surplus=inc-bills-inst-living, dti=inc?inst/inc:0;
+ const order=s.strat==='aval'?a=>[...a].sort((x,y)=>y.rate-x.rate||x.left-y.left):a=>[...a].sort((x,y)=>x.left-y.left);
+ const orderD=s.strat==='aval'?a=>[...a].sort((x,y)=>(+y.rate||0)-(+x.rate||0)||debtLeft(x)-debtLeft(y)):a=>[...a].sort((x,y)=>debtLeft(x)-debtLeft(y));
+ if(!ms.length)return '<p>سجّل دخلك (الراتب) أولاً من زر + حتى أستطيع بناء خطة مبنية على أرقامك.</p>';
+ if(!debts.length&&!bills)return '<p>لا توجد ديون أو التزامات مسجّلة. أضف ديونك من تبويب الديون والتزاماتك من تبويب الالتزامات، ثم افتح الخطة.</p>';
+ let lvl,lt;
+ if(surplus<0||dti>0.5){lvl='bad';lt='وضع تعثر: التزاماتك أكبر مما يحتمله دخلك. تحتاج خطة إنقاذ الآن.'}
+ else if(dti>0.33||surplus<inc*0.1){lvl='mid';lt='منطقة خطر: الديون تضغط على دخلك، وأي طارئ قد يوقعك في التعثر.'}
+ else {lvl='ok';lt='وضعك تحت السيطرة: لديك فائض يمكن توجيهه لإنهاء الديون أسرع.'}
+ const cut=Math.round(living*0.15);
+ const avail=inc-bills-(living-cut);
+ // allocation when short
+ const sorted=[...debts].sort((a,b)=>priOf(a)[0]-priOf(b)[0]||debtLeft(a)-debtLeft(b));
+ let rem=avail;const alloc=sorted.map(d=>{const need=instFor(d),p=Math.max(0,Math.min(need,rem));rem-=p;return {d,need,p}});
+ const short=avail<inst;
+ const extra=!short?Math.max(0,Math.round((surplus+cut)*0.75)):0, efm=!short?Math.max(0,Math.round(surplus+cut-extra)):0;
+ const base=simulate(debts,0,order), fast=extra?simulate(debts,extra,order):base;
+ const endM=k=>mName(addM(realMk(),k-1));
+ const focus=orderD(debts)[0];
+ // top variable categories
+ const byC={};for(const t of all('tx'))if(isLiving(t)&&ms.includes(t.date.slice(0,7)))byC[t.cat]=(byC[t.cat]||0)+(+t.amt||0)/n;
+ const topC=Object.entries(byC).filter(([c])=>catOf(c)[1]==='want').sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const L=(t,v)=>`<div class="card"><small>${t}</small><b class="num">${v}</b></div>`;
+ return `<div class="lvl ${lvl}">${lt}</div>
+ <div class="kpis">${L('متوسط الدخل الشهري',money(inc))}${L('الالتزامات الثابتة',money(bills))}${L('الأقساط الشهرية',money(inst))}${L('المصاريف المعيشية',money(living))}${L(surplus>=0?'الفائض الشهري':'العجز الشهري',money(Math.abs(surplus)))}${L('الأقساط من الدخل',Math.round(dti*100)+'%')}</div>
+ <p class="muted" style="margin:0">الأرقام متوسط آخر ${n===1?'شهر':n+' أشهر'} فيها دخل مسجّل. إجمالي ديونك المتبقية <b class="num">${money(total)}</b>. المتعارف عليه ألا تتجاوز الأقساط ثلث الدخل تقريباً.</p>
+
+ <h4>المرحلة 1: أوقف النزيف (هذا الأسبوع)</h4>
+ <ul><li>لا دين جديد إطلاقاً: لا قروض سريعة، ولا تورّق، ولا «اشترِ الآن وادفع لاحقاً»، ولا سحب نقدي من البطاقة.</li>
+ <li>أوقف استخدام بطاقات الائتمان واحذفها من تطبيقات الشراء والمحافظ الرقمية.</li>
+ <li>راجع الاشتراكات (تطبيقات، باقات، نوادي) وألغِ كل ما لا تستخدمه أسبوعياً.</li>
+ <li>سجّل كل ديونك والتزاماتك في التطبيق، حتى الصغيرة والشخصية منها.</li></ul>
+
+ <h4>المرحلة 2: ميزانية النجاة</h4>
+ <ul><li>بعد نزول الراتب مباشرة: ادفع الأساسيات (السكن، الطعام، الكهرباء، المواصلات للعمل) ثم الأقساط، ثم اصرف الباقي.</li>
+ <li>هدفك: خفض المصاريف المعيشية بنحو 15% من <span class="num">${money(living)}</span> إلى <span class="num">${money(living-cut)}</span> شهرياً، أي توفير <span class="num">${money(cut)}</span>.</li>
+ ${topC.length?'<li>أكبر مصاريفك غير الأساسية: '+topC.map(([c,v])=>esc(c)+' (<span class="num">'+money(v)+'</span>)').join('، ')+'. ابدأ التقليل منها.</li>':''}
+ <li>أي دخل إضافي (مكافأة، عمل إضافي، بيع أغراض لا تحتاجها) يذهب كاملاً للخطة، لا للمصاريف.</li></ul>
+
+ <h4>المرحلة 3: ترتيب أولويات السداد</h4>
+ <ul><li><b>الأساسيات أولاً:</b> السكن والطعام والكهرباء والمواصلات للعمل، لأنك بدونها لن تستطيع الاستمرار ولا السداد.</li></ul>
+ <div class="list">${sorted.map((d,k)=>{const [p,tag,tip]=priOf(d),a=alloc.find(x=>x.d===d);return `<div class="row" style="align-items:flex-start"><span class="ic ${p<=2?'out':''}">${k+1}</span><span class="mid"><b>${esc(d.name)} <span class="chip ${p<=2?'warn':''}">${tag}</span></b><small>${tip}${short?(a.p>=a.need?' <b>ادفع القسط كاملاً: <span class="num">'+money(a.need)+'</span>.</b>':a.p>0?' <b>المتاح له <span class="num">'+money(a.p)+'</span> بدل <span class="num">'+money(a.need)+'</span>: فاوض على هذا المبلغ مؤقتاً.</b>':' <b>لا يتبقى له شيء هذا الشهر: اطلب تأجيلاً مؤقتاً كتابةً.</b>'):''}</small></span><span class="amt num">${money(debtLeft(d))}</span></div>`}).join('')}</div>
+
+ ${short?`<h4>المرحلة 4: التفاوض (عاجل)</h4>
+ <ul><li>بعد خفض المصاريف يبقى لك <span class="num">${money(Math.max(0,avail))}</span> للأقساط، وأقساطك <span class="num">${money(inst)}</span>. العجز <span class="num">${money(inst-Math.max(0,avail))}</span> شهرياً.</li>
+ <li>البنوك: اطلب <b>إعادة جدولة</b> بتمديد المدة لتخفيض القسط، أو تأجيل أقساط مؤقتاً. اطلبها قبل أن تتأخر، واحصل على الاتفاق مكتوباً.</li>
+ <li>الديون الشخصية: تواصل قبل الموعد وقدّم رقماً محدداً: «أمرّ بضائقة، أستطيع دفع كذا شهرياً بدءاً من تاريخ كذا حتى أنهي المبلغ». الالتزام بالقليل أفضل من الوعد بالكثير.</li>
+ <li>لا تأخذ قرضاً جديداً لسداد قرض إلا إذا كان قسطه أقل فعلاً وتكلفته الكلية أقل، ومع إيقاف كل دين جديد.</li>
+ <li>زد دخلك ولو مؤقتاً: عمل إضافي، أو مهارة تبيعها، أو بيع ما لا تحتاجه.</li></ul>`
+ :`<h4>المرحلة 4: احتياطي صغير ثم الهجوم على الديون</h4>
+ <ul><li>من فائضك (مع التوفير) خصّص <b class="num">${money(efm)}</b> شهرياً للطوارئ حتى تجمع ما يعادل شهراً من التزاماتك (<span class="num">${money(bills+inst)}</span>)، حتى لا تعود للاقتراض عند أول طارئ.</li>
+ <li>وخصّص <b class="num">${money(extra)}</b> شهرياً فوق الأقساط لسداد معجّل بطريقة <b>${s.strat==='aval'?'الانهيار (الأعلى فائدة أولاً)':'كرة الثلج (الأصغر أولاً)'}</b>${focus?'، ابدأ بـ <b>'+esc(focus.name)+'</b>':''}. عندما ينتهي دين، حوّل قسطه والمبلغ الإضافي للدين التالي.</li>
+ ${base?`<li>بدون الخطة تنتهي ديونك بعد نحو <b>${cnt(base,'شهر واحد','شهرين','أشهر','شهراً')}</b> (${esc(endM(base))}).${extra&&fast<base?` مع الخطة: بعد نحو <b>${cnt(fast,'شهر واحد','شهرين','أشهر','شهراً')}</b> (${esc(endM(fast))})، أي أسرع بـ <b>${cnt(base-fast,'شهر واحد','شهرين','أشهر','شهراً')}</b>.`:''}</li>`:''}
+ <li>اطلب من البنك سداداً مبكراً للقرض عندما تقدر، واسأل عن خصم الأرباح غير المستحقة.</li></ul>`}
+
+ <h4>المرحلة 5: ما بعد الخروج من الديون</h4>
+ <ul><li>حوّل مجموع الأقساط التي انتهت إلى ادخار تلقائي مع نزول الراتب.</li>
+ <li>أكمل صندوق الطوارئ إلى ${s.ef||6} أشهر من التزاماتك، ثم ابدأ الاستثمار طويل الأمد بنسبة 15% من الدخل.</li>
+ <li>اشترِ الكماليات نقداً فقط، ولا تكفل أحداً في قرض، ولا تدخل جمعية بقسط أكبر من فائضك.</li></ul>
+
+ <h4>عادات تحميك</h4>
+ <ul><li>راجع الخطة أول كل شهر بعد نزول الراتب، وسجّل كل مصروف في يومه.</li>
+ <li>تواصل مع أي دائن قبل موعد التأخر، لا بعده.</li>
+ <li>احتفل بإنهاء كل دين، فهذا يبقيك مستمراً.</li></ul>
+ <p class="muted" style="margin:0">نصائح عامة مبنية على البيانات المسجّلة في التطبيق، ولا تحسب فوائد إضافية على المتبقي. ليست استشارة مالية مرخّصة.</p>`;
+}
+function openPlan(){
+ onDel=null;
+ open(`<h3 tabindex="-1" autofocus>خطة الخروج من التعثر المالي</h3><div class="plan" id="planBody">${planHTML()}</div><div class="acts"><button class="btn" type="button" id="planCopy">نسخ الخطة</button><button class="btn pri" value="x">إغلاق</button></div>`,null);
+ dlg.scrollTop=0;
+ frm.onclick=e=>{if(e.target.id==='planCopy'){const t=$('planBody').innerText;navigator.clipboard?.writeText(t).then(()=>toast('نُسخت الخطة'),()=>toast('تعذّر النسخ'))}};
+}
+
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-edit]');if(!t)return;
  if(t.closest('dialog'))return;
@@ -464,6 +593,7 @@ document.addEventListener('click',e=>{
  switch(t.id){
   case 'fab':return txForm();
   case 'addDebt':return debtForm();
+  case 'planBtn':case 'planBtn2':return openPlan();
   case 'addBill':return billForm();
   case 'mPrev':cur.m--;if(cur.m<1){cur.m=12;cur.y--}return render();
   case 'mNext':cur.m++;if(cur.m>12){cur.m=1;cur.y++}return render();
