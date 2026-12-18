@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مالي — إدارة المال الشخصية</title>
-<meta name="claude:search" content="تطبيق جوال باللغة العربية لإدارة المال الشخصي: تسجيل الدخل والمصروفات، متابعة الديون والأقساط، والالتزامات الشهرية مع تذكير بمواعيد الاستحقاق. فيه قسم لنظام إدارة المال مثل قاعدة 50/30/20 ونظام الجرار الستة وخطة سداد الديون بكرة الثلج، وزر يبني خطة للخروج من التعثر المالي مع ترتيب أولويات الديون. فيه لوحة تحكم بمؤشرات ورسم آخر ستة أشهر، وشاشة قفل برمز وملف شخصي وإعدادات للمظهر والأمان. يشبه تطبيقات الميزانية الشخصية ومتتبع المصاريف.">
+<meta name="claude:search" content="تطبيق جوال باللغة العربية لإدارة المال الشخصي: تسجيل الدخل والمصروفات، متابعة الديون والأقساط، والالتزامات الشهرية مع تذكير بمواعيد الاستحقاق. فيه قسم لنظام إدارة المال مثل قاعدة 50/30/20 ونظام الجرار الستة وخطة سداد الديون بكرة الثلج، وزر يبني خطة للخروج من التعثر المالي مع ترتيب أولويات الديون. فيه لوحة تحكم بمؤشرات ورسم آخر ستة أشهر، وشاشة قفل برمز وملف شخصي وإعدادات للمظهر والأمان. يشبه تطبيقات الميزانية الشخصية ومتتبع المصاريف. يدعم العربية والإنجليزية.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -140,6 +140,8 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.fab{visibility:
 .ov .err{color:#b3261e}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .shake{animation:sh .35s}
+.lgq{position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;z-index:60}
+[dir=ltr] .month{flex-direction:row-reverse}
 .kpis .card .sub{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .good{color:var(--good)}.badc{color:var(--bad)}.warnc{color:var(--ord)}
 .trend .r{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;padding:5px 0}
@@ -242,6 +244,8 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.fab{visibility:
    <div class="seg" id="thSeg"><button data-th="auto" aria-pressed="true">تلقائي</button><button data-th="light" aria-pressed="false">فاتح</button><button data-th="dark" aria-pressed="false">داكن</button></div>
    <label class="setrow"><span>إخفاء المبالغ عند فتح التطبيق</span><input type="checkbox" class="sw" id="hideDef"></label>
   </div>
+  <h2>اللغة</h2>
+  <div class="card"><div class="seg" id="lgSeg"></div><small class="muted">تُضاف لغات أخرى مستقبلاً.</small></div>
   <h2>الأمان والخصوصية</h2>
   <div class="card" id="secBox"></div>
   <h2>البيانات</h2>
@@ -250,7 +254,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.fab{visibility:
   <div id="accBox"><h2>الحساب</h2>
   <div class="acts"><button class="btn" id="logout">تسجيل الخروج</button><button class="btn danger" id="delAcc">حذف الحساب نهائياً</button></div></div>
   <h2>تحديث التطبيق</h2>
-  <div class="card"><div class="flex"><span>الإصدار <b class="num">3.0</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
+  <div class="card"><div class="flex"><span>الإصدار <b class="num">3.1</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
  </section>
 </main>
 
@@ -267,6 +271,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.fab{visibility:
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div id="toastBox"></div>
 
+<button class="btn sm lgq" type="button" id="lgQuick" hidden>English</button>
 <div class="ov" id="onb" hidden><form class="in" id="onbF" novalidate>
  <h1>أهلاً بك في مالي</h1>
  <p style="margin:0">أنشئ حسابك لحماية بياناتك المالية. كل بياناتك تُشفَّر وتبقى داخل جوالك.</p>
@@ -293,6 +298,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.fab{visibility:
  <button class="btn ghost" id="forgot" style="color:inherit;border-color:transparent">نسيت الرمز؟</button>
 </div></div>
 
+<script src="i18n.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -300,7 +306,22 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
-const money=(n,sg='')=>'\u2066'+sg+nf.format(Math.round((+n||0)*100)/100)+'\u2069 ر.س';
+// ---------- language ----------
+const LANGS=Object.assign({ar:{name:'العربية',dir:'rtl',loc:'ar-SA-u-ca-gregory-nu-latn',cur:'ر.س',d:{},p:[]}},window.I18N||{});
+let LANG=(()=>{try{return localStorage.getItem('mali.lang')||'ar'}catch(e){return 'ar'}})();if(!LANGS[LANG])LANG='ar';
+const LOC=()=>LANGS[LANG].loc;
+const DF=o=>{let f,l;return {format:d=>{if(l!==LANG){f=new Intl.DateTimeFormat(LOC(),o);l=LANG}return f.format(d)}}};
+const fill=(x,v)=>v.length?x.replace(/\{(\d)\}/g,(_,i)=>v[i]??''):x;
+// tf: translate a sentence with {0},{1} slots, falling back to Arabic
+const tf=(ar,...v)=>{const L=LANGS[LANG];return fill(LANG==='ar'?ar:(L.d[ar]??ar),v)};
+function tr(src){
+ if(LANG==='ar')return src;const k=src.trim();
+ if(!k||!/[\u0600-\u06FF]/.test(k))return src;
+ const L=LANGS[LANG];let r=L.d[k];
+ if(r==null)for(const [re,fn] of L.p){const m=k.match(re);if(m){r=typeof fn==='function'?fn(m,tr):k.replace(re,fn);break}}
+ return r==null?src:src.replace(k,r);
+}
+const money=(n,sg='')=>'\u2066'+sg+nf.format(Math.round((+n||0)*100)/100)+'\u2069 '+LANGS[LANG].cur;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 // categories: name, 50/30/20 bucket, jar, 70/20/10 bucket
@@ -352,7 +373,7 @@ function del(id,silent){const old=items.get(id);if(!old)return;items.delete(id);
 let cur=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()+1}})();
 const mk=()=>cur.y+'-'+p2(cur.m);
 const inMonth=t=>(t.date||'').slice(0,7)===mk();
-const mLabel=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
+const mLabel=DF({month:'long',year:'numeric'});
 let view='home', txF='all';
 
 // ---------- derived ----------
@@ -372,7 +393,7 @@ const addM=(m,k)=>{let [y,mo]=m.split('-').map(Number);mo+=k;y+=Math.floor((mo-1
 const dim=(y,m)=>new Date(y,m,0).getDate();
 const debtDay=d=>d.due?+d.due.slice(8,10):(+d.day||1);
 const debtStart=d=>d.due?d.due.slice(0,7):realMk();
-const cnt=(n,one,two,few,many)=>n==1?one:n==2?two:(n%100>=3&&n%100<=10)?n+' '+few:n+' '+many;
+const cnt=(n,one,two,few,many)=>{if(LANG!=='ar'){const u=(LANGS[LANG].units||{})[many];if(u)return n+' '+(n==1?u[0]:u[1])}return n==1?one:n==2?two:(n%100>=3&&n%100<=10)?n+' '+few:n+' '+many};
 const dueDateIn=(day,m)=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,Math.min(day,dim(y,mo)))};
 const schedLeft=d=>Math.max(0,debtLeft(d)-lateLeft(d));
 const r2=x=>Math.round(x*100)/100;
@@ -380,8 +401,8 @@ const instCount=d=>{const l=r2(schedLeft(d)),i=+d.inst||0;if(!(i>0&&l>0))return 
 const instFor=d=>{const n=instCount(d);return n<=1?schedLeft(d):+d.inst};
 const lastInst=d=>{const n=instCount(d);return n?schedLeft(d)-(+d.inst)*(n-1):0};
 function nextUnpaid(d){let m=debtStart(d);for(let k=0;k<480;k++,m=addM(m,1))if(!debtPaidFor(d.id,m)&&!isMissed(d,m))return m;return m}
-const fmtD=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long'});
-const fmtM=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
+const fmtD=DF({day:'numeric',month:'long'});
+const fmtM=DF({month:'long',year:'numeric'});
 const mName=m=>{const [y,mo]=m.split('-').map(Number);return fmtM.format(new Date(y,mo-1,1))};
 function monthTotals(){let i=0,o=0;for(const t of all('tx'))if(inMonth(t)){if(t.type==='in')i+=+t.amt||0;else o+=+t.amt||0}return {i,o}}
 function buckets(){
@@ -429,7 +450,7 @@ function bucketHTML(){
  if(!i)return '<p class="muted" style="margin:0">سجّل دخل هذا الشهر (الراتب مثلاً) ليحسب التطبيق نصيب كل بند.</p>'+b.map(x=>`<div class="bk"><div class="h"><span>${esc(x.n)} <small>${x.p}%</small></span><span class="num">${money(x.spent)}</span></div></div>`).join('');
  return b.map(x=>{const r=x.target?x.spent/x.target:0,left=x.target-x.spent;return `<div class="bk"><div class="h"><span>${esc(x.n)} <small>${x.p}%</small></span><span class="num">${money(x.spent)} / ${money(x.target)}</span></div><div class="bar"><i class="${r>1?'over':''}" style="width:${Math.min(100,r*100)}%"></i></div><small class="muted">${left>=0?'متبقٍ '+money(left):'تجاوزت بـ '+money(-left)}</small></div>`}).join('');
 }
-const fmtS=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'short'});
+const fmtS=DF({month:'short'});
 function profile(){let pub={};try{pub=JSON.parse(lsGet(PROF)||'{}')}catch(e){}return {...pub,...(items.get('me')||{})}}
 const avHTML=p=>p.photo&&/^data:image\//.test(p.photo)?`<img src="${esc(p.photo)}" alt="">`:esc((p.name||'م').trim().charAt(0)||'م');
 function dashHTML(){
@@ -463,6 +484,7 @@ function renderMe(){
  $('hello').textContent=first?(h<12?'صباح الخير، ':'مساء الخير، ')+first:'مالي';
  $('sAv').innerHTML=avHTML(p);$('sName').textContent=p.name||'بدون اسم';$('sId').textContent=p.email||p.phone||'';
  for(const [id,k] of [['pName','name'],['pEmail','email'],['pPhone','phone']])if(document.activeElement!==$(id))$(id).value=p[k]||'';
+ $('lgSeg').innerHTML=Object.entries(LANGS).map(([k,v])=>`<button data-lg="${k}" aria-pressed="${k===LANG}">${esc(v.name)}</button>`).join('');
  const th=lsGet(THEME)||'auto';for(const b of $('thSeg').children)b.setAttribute('aria-pressed',b.dataset.th===th);
  $('hideDef').checked=lsGet(HIDE)==='1';
  $('accBox').hidden=IS_CLAUDE;
@@ -559,7 +581,7 @@ function doSave(){
 frm.addEventListener('submit',e=>{e.preventDefault();doSave()});
 frm.addEventListener('click',e=>{const b=e.target.closest('button[value]');if(!b)return;e.preventDefault();if(b.value==='x')return dlg.close();if(b.value==='del'){onDel&&onDel();return dlg.close()}doSave()});
 let onDel=null;
-const opts=(arr,sel)=>arr.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+const opts=(arr,sel)=>arr.map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
 function txForm(t){
  t=t||{type:'out',date:today(),cat:'بقالة وطعام'};
  const ex=!!t.id;onDel=ex?()=>{const old=del(t.id);toast('حُذفت العملية',()=>put(old))}:null;
@@ -935,12 +957,14 @@ document.addEventListener('click',e=>{
  if(d.s){put({...settings(),strat:d.s});return}
  if(d.k)return padKey(d.k);
  if(d.th){lsSet(THEME,d.th);applyTheme(true);return renderMe()}
+ if(d.lg)return setLang(d.lg);
  if(d.o){oMode=d.o;for(const b of $('oSeg').children)b.setAttribute('aria-pressed',b===t);const i=$('oId');$('oIdL').textContent=oMode==='email'?'الإيميل':'رقم الجوال';i.type=oMode==='email'?'email':'tel';i.inputMode=oMode==='email'?'email':'tel';i.autocomplete=oMode==='email'?'email':'tel';i.placeholder=oMode==='email'?'':'05xxxxxxxx';i.value='';return i.focus()}
  switch(t.id){
   case 'fab':return txForm();
   case 'addDebt':return debtForm();
   case 'planBtn':case 'planBtn2':return openPlan();
   case 'meBtn':return go('set');
+  case 'lgQuick':{const q=Object.keys(LANGS);return setLang(q[(q.indexOf(LANG)+1)%q.length])}
   case 'eyeBtn':document.body.classList.toggle('hide');return;
   case 'logout':return lockNow().then(()=>toast('تم تسجيل الخروج'));
   case 'chPin':return changePin();
@@ -978,6 +1002,40 @@ $('txQ').addEventListener('input',render);
 $('onbF').addEventListener('submit',e=>{e.preventDefault();createAccount()});
 dlg.addEventListener('close',()=>{frm.onclick=null});
 
+// ---------- translate the page ----------
+const TA=['placeholder','aria-label','title'],TITLE_AR=document.title;
+function trText(n){
+ const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
+ const src=(n._o!=null&&n.nodeValue===n._o)?n._a:n.nodeValue,out=tr(src);
+ if(out!==src){n._a=src;n._o=out}else{n._a=n._o=null}
+ if(n.nodeValue!==out)n.nodeValue=out;
+}
+function trAttr(el,at){
+ const v=el.getAttribute(at);if(v==null)return;
+ const m=el._ta||(el._ta={}),c=m[at],src=c&&v===c.o?c.a:v,out=tr(src);
+ m[at]=out!==src?{a:src,o:out}:null;if(v!==out)el.setAttribute(at,out);
+}
+function trTree(r){
+ if(r.nodeType===3)return trText(r);if(r.nodeType!==1)return;
+ const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trText(n);
+ for(const at of TA){if(r.hasAttribute(at))trAttr(r,at);r.querySelectorAll('['+at+']').forEach(e=>trAttr(e,at))}
+}
+const trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trText(m.target);else trAttr(m.target,m.attributeName)}});
+function applyLang(){
+ const L=LANGS[LANG],r=document.documentElement;r.lang=LANG;r.dir=L.dir;
+ document.title=LANG==='ar'?TITLE_AR:(L.d[TITLE_AR]||TITLE_AR);
+ const q=Object.keys(LANGS);$('lgQuick').textContent=LANGS[q[(q.indexOf(LANG)+1)%q.length]].name;
+}
+function setLang(l){
+ if(!LANGS[l])return;LANG=l;lsSet('mali.lang',l);applyLang();render();trTree(document.body);
+ if(!$('lock').hidden)showLock();
+}
+const lgVis=()=>{const h=$('onb').hidden&&$('lock').hidden;if($('lgQuick').hidden!==h)$('lgQuick').hidden=h};
+new MutationObserver(lgVis).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
+
+applyLang();
+trObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TA});
+trTree(document.body);
 applyTheme(false);
 if(lsGet(HIDE)==='1')document.body.classList.add('hide');
 if(IS_CLAUDE){render();$('sync').textContent='محفوظ على هذا الجهاز'}
