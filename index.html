@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مالي — إدارة المال الشخصية</title>
-<meta name="claude:search" content="تطبيق جوال باللغة العربية لإدارة المال الشخصي: تسجيل الدخل والمصروفات، متابعة الديون والأقساط، والالتزامات الشهرية مع تذكير بمواعيد الاستحقاق. فيه قسم لنظام إدارة المال مثل قاعدة 50/30/20 ونظام الجرار الستة وخطة سداد الديون بكرة الثلج، وزر يبني خطة للخروج من التعثر المالي مع ترتيب أولويات الديون. يشبه تطبيقات الميزانية الشخصية ومتتبع المصاريف.">
+<meta name="claude:search" content="تطبيق جوال باللغة العربية لإدارة المال الشخصي: تسجيل الدخل والمصروفات، متابعة الديون والأقساط، والالتزامات الشهرية مع تذكير بمواعيد الاستحقاق. فيه قسم لنظام إدارة المال مثل قاعدة 50/30/20 ونظام الجرار الستة وخطة سداد الديون بكرة الثلج، وزر يبني خطة للخروج من التعثر المالي مع ترتيب أولويات الديون. فيه لوحة تحكم بمؤشرات ورسم آخر ستة أشهر، وشاشة قفل برمز وملف شخصي وإعدادات للمظهر والأمان. يشبه تطبيقات الميزانية الشخصية ومتتبع المصاريف.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@ header.band{background:var(--band);color:var(--bandink);padding:18px 0 22px}
 .month{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.28);border-radius:999px;padding:2px}
 .month button{width:40px;height:40px;border:0;background:transparent;border-radius:50%;font-size:20px}
 .month span{font-weight:700;font-size:15px;padding:0 4px;white-space:nowrap}
-.big{margin-top:18px}
+.big{margin-top:14px}.big .flex{flex-wrap:nowrap}
 .big small{font-size:14px;opacity:.85}
 .big .v{font-size:46px;font-weight:700;line-height:1.05;display:block}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -114,6 +114,46 @@ label.f textarea{padding:10px 12px;min-height:110px}
 .kpis .card small{color:var(--mute);font-size:13px}
 .flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pct{width:70px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:16px}
+.who{display:flex;align-items:center;gap:10px;flex:1}
+.who h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:#10223a;color:#fff;font-weight:700;font-size:18px;padding:0;overflow:hidden;flex:none;display:grid;place-items:center}
+.me img,.av img{width:100%;height:100%;object-fit:cover;display:block}
+.tools{display:flex;gap:6px;align-items:center;flex:none}
+.eye{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;color:inherit}
+.eye svg{width:22px;height:22px}
+body.hide .num{filter:blur(8px)}
+body.locked>header,body.locked>main,body.locked>nav,body.locked>.fab{visibility:hidden}
+.ov{position:fixed;inset:0;z-index:50;background:var(--band);color:var(--bandink);overflow:auto;padding:calc(28px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.ov[hidden]{display:none}
+.ov .in{max-width:420px;margin:0 auto;display:grid;gap:12px;justify-items:center;text-align:center}
+.ov .card{width:100%;text-align:start;color:var(--ink);display:grid;gap:12px}
+.ov h1{font-size:30px}
+.av{width:92px;height:92px;border-radius:50%;background:#10223a;color:#fff;display:grid;place-items:center;font-size:36px;font-weight:700;overflow:hidden;border:3px solid rgba(255,255,255,.85);flex:none}
+.dots{display:flex;gap:16px;justify-content:center;min-height:22px;direction:ltr}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor}
+.dots i.on{background:currentColor}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px;justify-content:center;direction:ltr;margin-top:6px}
+.pad button{width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.35);font:600 28px Outfit,sans-serif;color:inherit}
+.pad button.tx{background:none;font:500 15px "IBM Plex Sans Arabic",sans-serif}
+.pad button:disabled{opacity:.35}
+.err{margin:0;color:var(--bad);font-weight:700;min-height:0}
+.ov .err{color:#b3261e}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:sh .35s}
+.kpis .card .sub{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.good{color:var(--good)}.badc{color:var(--bad)}.warnc{color:var(--ord)}
+.trend .r{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;padding:5px 0}
+.trend .bars{display:grid;gap:3px}
+.trend .b{height:12px;border-radius:6px;background:var(--good);min-width:2px}
+.trend .b.o{background:var(--or)}
+.trend .lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.trend .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--good);margin-inline-end:5px}
+.trend .lg i.o{background:var(--or)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border:0}
+.setrow select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+.sw{width:22px;height:22px;accent-color:var(--or)}
+.profile{display:flex;gap:14px;align-items:center}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
 </style>
 </head>
@@ -121,10 +161,10 @@ label.f textarea{padding:10px 12px;min-height:110px}
 <header class="band">
  <div class="wrap">
   <div class="top">
-   <div><h1>مالي</h1><div class="sync" id="sync">جارٍ التحميل…</div></div>
-   <div class="month"><button id="mNext" aria-label="الشهر التالي">›</button><span id="mLbl"></span><button id="mPrev" aria-label="الشهر السابق">‹</button></div>
+   <div class="who"><button class="me" id="meBtn" aria-label="الملف الشخصي والإعدادات">م</button><div><h1 id="hello">مالي</h1><div class="sync" id="sync">جارٍ التحميل…</div></div></div>
+   <div class="tools"><button class="eye" id="eyeBtn" aria-label="إخفاء المبالغ أو إظهارها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   </div>
-  <div class="big"><small>صافي هذا الشهر</small><span class="v num" id="hNet">0</span></div>
+  <div class="big"><div class="flex"><small>صافي الشهر</small><div class="month"><button id="mNext" aria-label="الشهر التالي">›</button><span id="mLbl"></span><button id="mPrev" aria-label="الشهر السابق">‹</button></div></div><span class="v num" id="hNet">0</span></div>
   <div class="pair">
    <div><small>الدخل</small><b class="num" id="hIn">0</b></div>
    <div><small>المصروفات</small><b class="num" id="hOut">0</b></div>
@@ -134,6 +174,9 @@ label.f textarea{padding:10px 12px;min-height:110px}
 
 <main class="wrap">
  <section id="v-home">
+  <h2>لوحة التحكم</h2>
+  <div class="kpis" id="dash"></div>
+  <div class="card trend" id="trend" style="margin-top:10px"></div>
   <h2>ميزانيتك حسب النظام: <span id="hSys"></span></h2>
   <div class="card" id="hBuckets"></div>
   <h2>التزامات هذا الشهر</h2>
@@ -180,10 +223,34 @@ label.f textarea{padding:10px 12px;min-height:110px}
   <div class="list" id="stratList"></div>
   <h2>صندوق الطوارئ</h2>
   <div class="card" id="efBox"></div>
-  <h2>نسخة احتياطية</h2>
+ </section>
+
+ <section id="v-set" hidden>
+  <div class="flex"><h2>الإعدادات</h2><button class="btn sm" data-v="home">رجوع</button></div>
+  <div class="card profile"><label class="av" for="sPh" id="sAv" style="width:76px;height:76px;font-size:30px;cursor:pointer"></label><input type="file" id="sPh" accept="image/*" hidden>
+   <div><b id="sName" style="font-size:18px"></b><div class="muted" id="sId" dir="auto"></div><div class="acts" style="margin-top:6px"><label class="btn sm" for="sPh" style="display:inline-flex;align-items:center">تغيير الصورة</label><button class="btn sm ghost" id="sPhDel">إزالة</button></div></div></div>
+  <h2>الملف الشخصي</h2>
+  <div class="card" style="display:grid;gap:10px">
+   <label class="f">الاسم<input id="pName" autocomplete="name"></label>
+   <label class="f">الإيميل<input id="pEmail" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>
+   <label class="f">رقم الجوال<input id="pPhone" type="tel" autocomplete="tel" dir="ltr" placeholder="05xxxxxxxx"></label>
+   <p class="err" id="pErr"></p>
+   <button class="btn pri" id="pSave">حفظ الملف الشخصي</button>
+  </div>
+  <h2>المظهر</h2>
+  <div class="card">
+   <div class="seg" id="thSeg"><button data-th="auto" aria-pressed="true">تلقائي</button><button data-th="light" aria-pressed="false">فاتح</button><button data-th="dark" aria-pressed="false">داكن</button></div>
+   <label class="setrow"><span>إخفاء المبالغ عند فتح التطبيق</span><input type="checkbox" class="sw" id="hideDef"></label>
+  </div>
+  <h2>الأمان والخصوصية</h2>
+  <div class="card" id="secBox"></div>
+  <h2>البيانات</h2>
   <div class="acts"><button class="btn" id="bkCopy">نسخ بياناتي</button><button class="btn" id="bkImp">استيراد نسخة</button><button class="btn danger" id="wipe">مسح كل البيانات</button></div>
+  <p class="muted">النسخة الاحتياطية نص غير مشفّر: احفظها في مكان آمن ولا ترسلها لأحد.</p>
+  <div id="accBox"><h2>الحساب</h2>
+  <div class="acts"><button class="btn" id="logout">تسجيل الخروج</button><button class="btn danger" id="delAcc">حذف الحساب نهائياً</button></div></div>
   <h2>تحديث التطبيق</h2>
-  <div class="card"><div class="flex"><span>الإصدار <b class="num">2.0</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
+  <div class="card"><div class="flex"><span>الإصدار <b class="num">3.0</b> · 18 ديسمبر 2026</span><button class="btn pri" id="upd">تحديث الآن</button></div><small class="muted">يجلب آخر نسخة من التطبيق. بياناتك محفوظة ولا تتأثر.</small></div>
  </section>
 </main>
 
@@ -199,6 +266,32 @@ label.f textarea{padding:10px 12px;min-height:110px}
 
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div id="toastBox"></div>
+
+<div class="ov" id="onb" hidden><form class="in" id="onbF" novalidate>
+ <h1>أهلاً بك في مالي</h1>
+ <p style="margin:0">أنشئ حسابك لحماية بياناتك المالية. كل بياناتك تُشفَّر وتبقى داخل جوالك.</p>
+ <label class="av" id="onbAv" for="onbPh" style="cursor:pointer">+</label><input type="file" id="onbPh" accept="image/*" hidden>
+ <small>اضغط على الدائرة لإضافة صورتك (اختياري)</small>
+ <div class="card">
+  <label class="f">الاسم<input id="oName" autocomplete="name"></label>
+  <div class="seg" id="oSeg"><button type="button" data-o="email" aria-pressed="true">الإيميل</button><button type="button" data-o="phone" aria-pressed="false">رقم الجوال</button></div>
+  <label class="f"><span id="oIdL">الإيميل</span><input id="oId" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>
+  <label class="f">رمز الدخول (من 4 إلى 6 أرقام)<input id="oPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" dir="ltr"></label>
+  <label class="f">تأكيد الرمز<input id="oPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" dir="ltr"></label>
+  <p class="err" id="oErr"></p>
+  <button class="btn pri" id="oGo" style="width:100%">إنشاء الحساب</button>
+  <small class="muted">مهم: إذا نسيت رمز الدخول لا يمكن استرجاع البيانات المشفّرة. خذ نسخة احتياطية من الإعدادات بين فترة وأخرى.</small>
+ </div>
+</form></div>
+
+<div class="ov" id="lock" hidden><div class="in">
+ <div class="av" id="lkAv"></div>
+ <h2 id="lkName"></h2>
+ <p id="lkMsg" style="margin:0;min-height:1.6em">أدخل رمز الدخول</p>
+ <div class="dots" id="dots"></div>
+ <div class="pad" id="pad"></div>
+ <button class="btn ghost" id="forgot" style="color:inherit;border-color:transparent">نسيت الرمز؟</button>
+</div></div>
 
 <script>
 {
@@ -229,8 +322,28 @@ const SYS={
 // ---------- state ----------
 const LS='mali.v1';
 let items=new Map(), db=null, COL=null, pend=[], mode='local';
-try{const raw=localStorage.getItem(LS);if(raw)for(const it of JSON.parse(raw))items.set(it.id,it)}catch(e){}
-const cache=()=>{try{localStorage.setItem(LS,JSON.stringify([...items.values()]))}catch(e){}};
+const SEC='mali.sec',ENC='mali.enc',PROF='mali.profile',ATT='mali.att',THEME='mali.theme',HIDE='mali.hide',AL='mali.al';
+const IS_CLAUDE=!!(window.claude&&window.claude.use);
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const hasSec=()=>!IS_CLAUDE&&!!lsGet(SEC);
+if(!hasSec())try{const raw=lsGet(LS);if(raw)for(const it of JSON.parse(raw))items.set(it.id,it)}catch(e){}
+// --- encryption (AES-256-GCM, key wrapped by PIN via PBKDF2, optional Face ID via WebAuthn PRF)
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)};
+const ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+let DEK=null,rawDEK=null,saving=Promise.resolve();
+const getSec=()=>{try{return JSON.parse(lsGet(SEC)||'null')}catch(e){return null}};
+const setSec=x=>lsSet(SEC,JSON.stringify(x));
+async function kekFromPin(pin,salt,iter){const base=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function wrap(k,raw){const iv=rnd(12);return {iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw))}}
+async function unwrap(k,w){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(w.iv)},k,ub(w.ct)))}
+async function useDEK(raw){rawDEK=raw;DEK=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])}
+function saveEnc(){const key=DEK;if(!key)return saving;const data=te.encode(JSON.stringify([...items.values()]));saving=saving.then(async()=>{const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data);lsSet(ENC,JSON.stringify({iv:b64(iv),ct:b64(ct)}))}).catch(()=>{});return saving}
+async function loadEnc(){const e=JSON.parse(lsGet(ENC)||'null');if(!e)return [];return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},DEK,ub(e.ct))))}
+const cache=()=>{if(DEK)saveEnc();else if(!hasSec())lsSet(LS,JSON.stringify([...items.values()]))};
 const all=k=>[...items.values()].filter(i=>i.kind===k);
 const settings=()=>Object.assign({id:'settings',kind:'set',sys:'503020',strat:'snow',ef:6,th:20,custom:[50,30,20]},items.get('settings')||{});
 function put(it){items.set(it.id,it);cache();if(db&&COL)db.doc(COL+'/'+it.id).set(it).catch(()=>toast('تعذّر الحفظ في الحساب، حُفظ على الجهاز'));else pend.push(['set',it]);try{render()}catch(e){console.error(e)}}
@@ -316,7 +429,54 @@ function bucketHTML(){
  if(!i)return '<p class="muted" style="margin:0">سجّل دخل هذا الشهر (الراتب مثلاً) ليحسب التطبيق نصيب كل بند.</p>'+b.map(x=>`<div class="bk"><div class="h"><span>${esc(x.n)} <small>${x.p}%</small></span><span class="num">${money(x.spent)}</span></div></div>`).join('');
  return b.map(x=>{const r=x.target?x.spent/x.target:0,left=x.target-x.spent;return `<div class="bk"><div class="h"><span>${esc(x.n)} <small>${x.p}%</small></span><span class="num">${money(x.spent)} / ${money(x.target)}</span></div><div class="bar"><i class="${r>1?'over':''}" style="width:${Math.min(100,r*100)}%"></i></div><small class="muted">${left>=0?'متبقٍ '+money(left):'تجاوزت بـ '+money(-left)}</small></div>`}).join('');
 }
+const fmtS=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'short'});
+function profile(){let pub={};try{pub=JSON.parse(lsGet(PROF)||'{}')}catch(e){}return {...pub,...(items.get('me')||{})}}
+const avHTML=p=>p.photo&&/^data:image\//.test(p.photo)?`<img src="${esc(p.photo)}" alt="">`:esc((p.name||'م').trim().charAt(0)||'م');
+function dashHTML(){
+ const {i,o}=monthTotals();
+ const sv=all('tx').filter(t=>inMonth(t)&&t.type!=='in'&&(t.cat==='ادخار'||t.cat==='استثمار')).reduce((a,t)=>a+(+t.amt||0),0);
+ const sr=i?(i-(o-sv))/i:null;
+ const ds=all('debt'),act=ds.filter(d=>debtLeft(d)>0),inst=act.reduce((a,d)=>a+(+d.inst||0),0),dti=i?inst/i:null;
+ const tot=ds.reduce((a,d)=>a+(+d.total||0),0),pd=ds.reduce((a,d)=>a+Math.min(+d.total||0,debtPaid(d)),0);
+ const ess=all('bill').reduce((a,b)=>a+(+b.amt||0),0)+inst,saved=all('tx').filter(t=>t.type!=='in'&&t.cat==='ادخار').reduce((a,t)=>a+(+t.amt||0),0),efT=ess*(+settings().ef||6);
+ const late=ds.reduce((a,d)=>a+lateLeft(d),0);
+ let due=null,dc=0;
+ if(mk()===realMk()){due=0;const t=t0();for(const x of obligations())if(!x.paid&&x.kind!=='late'){const df=Math.round((dueDateIn(x.day,mk())-t)/864e5);if(df>=0&&df<=7){due+=x.amt;dc++}}}
+ const pc=v=>v==null?'—':Math.round(v*100)+'%';
+ const K=(t,v,sub,c)=>`<div class="card"><small>${t}</small><b class="num ${c||''}">${v}</b><span class="sub">${sub}</span></div>`;
+ return K('نسبة الادخار هذا الشهر',pc(sr),'الهدف 20% أو أكثر',sr==null?'':sr>=.2?'good':sr<0?'badc':'warnc')
+ +K('الأقساط من الدخل',pc(dti),'الأفضل أقل من 33%',dti==null?'':dti<=.33?'good':dti<=.5?'warnc':'badc')
+ +K('سددت من ديونك',tot?pc(pd/tot):'—',tot?'متبقٍ '+money(tot-pd):'لا ديون مسجّلة','')
+ +K('صندوق الطوارئ',efT?pc(Math.min(1,saved/efT)):'—',efT?'الهدف '+money(efT):'أضف التزاماتك','')
+ +K('مستحق خلال 7 أيام',due==null?'—':money(due),due==null?'للشهر الحالي فقط':(dc?dc+(dc==1?' التزام':' التزامات'):'لا التزامات قريبة'),due?'warnc':'')
+ +K('المتأخرات',money(late),late?'سدّدها أولاً':'لا توجد متأخرات',late?'badc':'good');
+}
+function trendHTML(){
+ const ms=[...Array(6)].map((_,k)=>addM(mk(),k-5));
+ const v=ms.map(m=>{let a=0,b=0;for(const t of all('tx'))if((t.date||'').slice(0,7)===m){if(t.type==='in')a+=+t.amt||0;else b+=+t.amt||0}return [m,a,b]});
+ const mx=Math.max(1,...v.map(x=>Math.max(x[1],x[2])));
+ return '<div class="flex"><b>الدخل والمصروفات آخر 6 أشهر</b></div><div class="lg"><span><i></i>الدخل</span><span><i class="o"></i>المصروفات</span></div>'+v.map(([m,a,b])=>{const [y,mo]=m.split('-').map(Number);return `<div class="r"><small>${fmtS.format(new Date(y,mo-1,1))}</small><div class="bars"><div class="b" style="width:${a/mx*100}%" title="${money(a)}"></div><div class="b o" style="width:${b/mx*100}%" title="${money(b)}"></div></div></div>`}).join('');
+}
+function renderMe(){
+ const p=profile(),h=new Date().getHours(),first=(p.name||'').trim().split(/\s+/)[0];
+ $('meBtn').innerHTML=avHTML(p);
+ $('hello').textContent=first?(h<12?'صباح الخير، ':'مساء الخير، ')+first:'مالي';
+ $('sAv').innerHTML=avHTML(p);$('sName').textContent=p.name||'بدون اسم';$('sId').textContent=p.email||p.phone||'';
+ for(const [id,k] of [['pName','name'],['pEmail','email'],['pPhone','phone']])if(document.activeElement!==$(id))$(id).value=p[k]||'';
+ const th=lsGet(THEME)||'auto';for(const b of $('thSeg').children)b.setAttribute('aria-pressed',b.dataset.th===th);
+ $('hideDef').checked=lsGet(HIDE)==='1';
+ $('accBox').hidden=IS_CLAUDE;
+ const sec=getSec();
+ $('secBox').innerHTML=IS_CLAUDE?'<p class="muted" style="margin:0">في هذه النسخة حسابك محمي بتسجيل دخولك في Claude، وبياناتك محفوظة في حسابك ولا يراها غيرك.</p>':
+ `<div class="setrow"><span>رمز الدخول</span><button class="btn sm" id="chPin">تغيير الرمز</button></div>
+ <div class="setrow" id="bioRow" hidden><span>الفتح بـ Face ID أو البصمة</span><button class="btn sm" id="bioTog">${sec&&sec.bio?'إيقاف':'تفعيل'}</button></div>
+ <label class="setrow"><span>القفل التلقائي عند الخروج من التطبيق</span><select id="alSel">${[[0,'فوراً'],[60,'بعد دقيقة'],[300,'بعد 5 دقائق'],[900,'بعد 15 دقيقة']].map(([v,t])=>`<option value="${v}" ${String(v)===(lsGet(AL)||'60')?'selected':''}>${t}</option>`).join('')}</select></label>
+ <p class="muted" style="margin:8px 0 0">بياناتك مشفّرة بمعيار AES-256 داخل جوالك، ولا تُرسل إلى أي خادم. الرمز لا يُحفظ في الجوال.</p>`;
+ if(!IS_CLAUDE)bioAvail().then(ok=>{const r=$('bioRow');if(r)r.hidden=!ok});
+}
 function render(){
+ renderMe();
+ $('dash').innerHTML=dashHTML();$('trend').innerHTML=trendHTML();
  $('mLbl').textContent=mLabel.format(new Date(cur.y,cur.m-1,1));
  const {i,o}=monthTotals(),net=i-o;
  $('hIn').textContent=money(i);$('hOut').textContent=money(o);$('hNet').textContent=money(Math.abs(net),net<0?'−':'');
@@ -394,7 +554,7 @@ function doSave(){
  for(const el of frm.querySelectorAll('input[inputmode=decimal]'))if(el.value!==''&&!isFinite(+el.value)){ferr('اكتب رقماً صحيحاً في: '+(el.closest('label')?.firstChild?.textContent||'').trim());el.focus();return}
  const fd=Object.fromEntries(new FormData(frm));
  let r;try{r=onSave?onSave(fd):true}catch(err){ferr('تعذّر الحفظ: '+(err&&err.message||err));return}
- if(r!==false)dlg.close();
+ Promise.resolve(r).then(v=>{if(v!==false)dlg.close()},err=>ferr('تعذّر الحفظ: '+(err&&err.message||err)));
 }
 frm.addEventListener('submit',e=>{e.preventDefault();doSave()});
 frm.addEventListener('click',e=>{const b=e.target.closest('button[value]');if(!b)return;e.preventDefault();if(b.value==='x')return dlg.close();if(b.value==='del'){onDel&&onDel();return dlg.close()}doSave()});
@@ -478,7 +638,7 @@ function toast(msg,undo){
  if(undo)$('undo').onclick=()=>{undo();box.innerHTML=''};
  tt=setTimeout(()=>box.innerHTML='',5000);
 }
-function go(v){view=v;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;for(const b of document.querySelectorAll('nav.tabs button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
+function go(v){view=v;$('fab').hidden=v==='set';for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;for(const b of document.querySelectorAll('nav.tabs button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
 function demo(){
  const m=mk(),d=n=>m+'-'+p2(n),n=Date.now();
  const L1=uid(),L2=uid(),B1=uid(),B2=uid(),B3=uid();
@@ -499,6 +659,163 @@ function demo(){
  ];
  rows.forEach((r,k)=>put({...r,id:r.id||uid(),ts:n+k}));
  toast('أُضيفت بيانات تجريبية. يمكنك مسحها من تبويب النظام.');
+}
+
+// ---------- account, lock & settings ----------
+let bioCache=null,bioPending=null;
+async function bioAvail(){if(bioCache!=null)return bioCache;try{bioCache=!IS_CLAUDE&&!!window.PublicKeyCredential&&!!(crypto&&crypto.subtle)&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){bioCache=false}return bioCache}
+function applyTheme(set){const t=lsGet(THEME)||'auto';const r=document.documentElement;if(t==='auto'){if(set)r.removeAttribute('data-theme')}else r.setAttribute('data-theme',t)}
+async function readPhoto(file){
+ if(!file||!/^image\//.test(file.type||'image/'))throw new Error('ليس ملف صورة');
+ const url=URL.createObjectURL(file),img=new Image();
+ await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('تعذّر قراءة الصورة'));img.src=url});
+ const S=192,c=document.createElement('canvas');c.width=c.height=S;
+ const k=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
+ c.getContext('2d').drawImage(img,(S-w)/2,(S-h)/2,w,h);URL.revokeObjectURL(url);
+ return c.toDataURL('image/jpeg',.85);
+}
+function saveProfile(p){
+ const me={...(items.get('me')||{}),...p,id:'me',kind:'me'};
+ if(!IS_CLAUDE)lsSet(PROF,JSON.stringify({name:me.name||'',photo:me.photo||''}));
+ put(me);
+}
+const normPhone=v=>{let d=norm(v).replace(/[^\d+]/g,'');if(/^05\d{8}$/.test(d))return '+966'+d.slice(1);if(/^5\d{8}$/.test(d))return '+966'+d;if(/^9665\d{8}$/.test(d))return '+'+d;if(/^\+?\d{8,15}$/.test(d))return d.startsWith('+')?d:'+'+d;return null};
+const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+// onboarding
+let oMode='email',oPhoto='';
+function showOnb(){$('onb').hidden=false;setTimeout(()=>$('oName').focus(),100)}
+async function createAccount(){
+ const e=$('oErr'),name=$('oName').value.trim(),idv=$('oId').value.trim(),pin=norm($('oPin').value),pin2=norm($('oPin2').value);
+ e.textContent='';
+ if(!name)return e.textContent='اكتب اسمك';
+ let email='',phone='';
+ if(oMode==='email'){if(!okEmail(idv))return e.textContent='اكتب إيميلاً صحيحاً';email=idv}
+ else{phone=normPhone(idv);if(!phone)return e.textContent='اكتب رقم جوال صحيحاً مثل 05xxxxxxxx'}
+ if(!/^\d{4,6}$/.test(pin))return e.textContent='رمز الدخول من 4 إلى 6 أرقام';
+ if(/^(\d)\1+$/.test(pin)||'0123456789'.includes(pin)||'9876543210'.includes(pin))return e.textContent='اختر رمزاً أصعب من أرقام متكررة أو متسلسلة';
+ if(pin!==pin2)return e.textContent='الرمزان غير متطابقين';
+ if(!(crypto&&crypto.subtle))return e.textContent='المتصفح لا يدعم التشفير. افتح التطبيق من Safari أو Chrome.';
+ const b=$('oGo');b.disabled=true;b.textContent='جارٍ إنشاء الحساب…';
+ try{
+  const salt=rnd(16),iter=310000,raw=rnd(32),kek=await kekFromPin(pin,salt,iter);
+  setSec({v:1,salt:b64(salt),iter,len:pin.length,pin:await wrap(kek,raw)});
+  await useDEK(raw);
+  saveProfile({name,email,phone,photo:oPhoto});
+  await saveEnc();lsDel(LS);
+  $('onb').hidden=true;['oPin','oPin2'].forEach(i=>$(i).value='');
+  render();$('sync').textContent='مشفّر ومحفوظ على هذا الجهاز';
+  if(await bioAvail())offerBio();else toast('تم إنشاء حسابك');
+ }catch(err){e.textContent='تعذّر إنشاء الحساب: '+(err&&err.message||err);b.disabled=false;b.textContent='إنشاء الحساب'}
+}
+function offerBio(){
+ frm.onclick=null;onDel=null;
+ open(`<h3>تم إنشاء حسابك</h3><p class="muted" style="margin:0">تريد فتح التطبيق بـ Face ID أو البصمة بدل كتابة الرمز كل مرة؟ يبقى الرمز متاحاً دائماً.</p><div class="acts"><button class="btn pri" type="button" id="bioNow">تفعيل Face ID</button><button class="btn" value="x">لاحقاً</button></div>`,null);
+ frm.onclick=e=>{if(e.target.id==='bioNow')bioEnable().then(()=>dlg.close(),()=>{})};
+}
+async function bioEnable(){
+ try{
+  let rawId,salt,out;
+  if(bioPending){({rawId,salt}=bioPending)}
+  else{
+   salt=rnd(32);const p=profile();
+   const cred=await navigator.credentials.create({publicKey:{rp:{name:'مالي'},user:{id:rnd(16),name:p.email||p.phone||p.name||'user',displayName:p.name||'مالي'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},extensions:{prf:{eval:{first:salt}}}}});
+   const ext=cred.getClientExtensionResults?cred.getClientExtensionResults():{};
+   if(!ext.prf||ext.prf.enabled===false){toast('جهازك لا يدعم الفتح الآمن بـ Face ID في المتصفح. استخدم الرمز.');throw new Error('noprf')}
+   rawId=new Uint8Array(cred.rawId);out=ext.prf.results&&ext.prf.results.first;
+   if(!out){bioPending={rawId,salt};toast('اضغط «تفعيل» مرة ثانية لتأكيد Face ID');const b=$('bioTog')||$('bioNow');if(b)b.textContent='تأكيد التفعيل';throw new Error('pending')}
+  }
+  if(!out){const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:rawId}],userVerification:'required',extensions:{prf:{eval:{first:salt}}}}});const r=a.getClientExtensionResults().prf;out=r&&r.results&&r.results.first}
+  if(!out){toast('تعذّر تفعيل Face ID على هذا الجهاز');throw new Error('noprf')}
+  const k=await crypto.subtle.importKey('raw',out,'AES-GCM',false,['encrypt','decrypt']);
+  const sec=getSec();sec.bio={id:b64(rawId),salt:b64(salt),w:await wrap(k,rawDEK)};setSec(sec);bioPending=null;
+  toast('تم تفعيل الفتح بـ Face ID');renderMe();
+ }catch(err){if(err&&err.name==='NotAllowedError')toast('أُلغي التفعيل');throw err}
+}
+
+// lock screen
+let pinBuf='';
+const attGet=()=>{try{return JSON.parse(lsGet(ATT)||'{"n":0,"u":0}')}catch(e){return {n:0,u:0}}};
+function drawDots(){const n=(getSec()||{}).len||4;$('dots').innerHTML=[...Array(n)].map((_,i)=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}
+async function showLock(msg){
+ const p=profile(),sec=getSec();
+ $('lkAv').innerHTML=avHTML(p);$('lkName').textContent=p.name||'مالي';
+ $('lkMsg').textContent=msg||'أدخل رمز الدخول';pinBuf='';drawDots();
+ const bio=sec&&sec.bio&&await bioAvail();
+ $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')+(bio?'<button class="tx" data-k="bio">Face ID</button>':'<span></span>')+'<button data-k="0">0</button><button class="tx" data-k="del" aria-label="حذف">حذف</button>';
+ $('lock').hidden=false;document.body.classList.add('locked');lockWait();
+}
+let waitT;
+function lockWait(){
+ clearInterval(waitT);const a=attGet(),left=Math.ceil((a.u-Date.now())/1000);
+ const btns=$('pad').querySelectorAll('button:not([data-k=bio])');
+ if(left>0){btns.forEach(b=>b.disabled=true);$('lkMsg').textContent='محاولات خاطئة كثيرة. انتظر '+left+' ثانية';waitT=setInterval(lockWait,1000)}
+ else{btns.forEach(b=>b.disabled=false);if(/انتظر/.test($('lkMsg').textContent))$('lkMsg').textContent='أدخل رمز الدخول'}
+}
+async function finishUnlock(raw){
+ await useDEK(raw);
+ try{items=new Map((await loadEnc()).map(x=>[x.id,x]))}catch(e){DEK=null;rawDEK=null;throw e}
+ lsSet(ATT,'{"n":0,"u":0}');$('lock').hidden=true;document.body.classList.remove('locked');pinBuf='';
+ if(lsGet(HIDE)==='1')document.body.classList.add('hide');
+ render();$('sync').textContent='مشفّر ومحفوظ على هذا الجهاز';
+}
+async function tryPin(){
+ const sec=getSec(),pin=pinBuf;
+ $('lkMsg').textContent='جارٍ التحقق…';
+ try{const raw=await unwrap(await kekFromPin(pin,ub(sec.salt),sec.iter),sec.pin);await finishUnlock(raw)}
+ catch(e){
+  const a=attGet();a.n++;if(a.n>=5)a.u=Date.now()+Math.min(3600,30*2**(a.n-5))*1000;lsSet(ATT,JSON.stringify(a));
+  pinBuf='';drawDots();$('dots').classList.remove('shake');void $('dots').offsetWidth;$('dots').classList.add('shake');
+  $('lkMsg').textContent='الرمز غير صحيح'+(a.n>=3&&a.n<5?' · متبقٍ '+(5-a.n)+' محاولات قبل الانتظار':'');lockWait();
+ }
+}
+async function bioUnlock(){
+ const sec=getSec();
+ try{
+  const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub(sec.bio.id)}],userVerification:'required',extensions:{prf:{eval:{first:ub(sec.bio.salt)}}}}});
+  const r=a.getClientExtensionResults().prf,out=r&&r.results&&r.results.first;if(!out)throw new Error('noprf');
+  await finishUnlock(await unwrap(await crypto.subtle.importKey('raw',out,'AES-GCM',false,['encrypt','decrypt']),sec.bio.w));
+ }catch(e){$('lkMsg').textContent='تعذّر الفتح بـ Face ID، استخدم الرمز'}
+}
+function padKey(k){
+ if($('lock').hidden)return;
+ if(k==='bio')return bioUnlock();
+ if(attGet().u>Date.now())return;
+ const n=(getSec()||{}).len||4;
+ if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<n)pinBuf+=k;
+ drawDots();if(pinBuf.length===n)tryPin();
+}
+async function lockNow(){
+ if(IS_CLAUDE||!hasSec()||!DEK)return;
+ await saveEnc();
+ DEK=null;rawDEK=null;items=new Map();if(dlg.open)dlg.close();go('home');
+ render();showLock();
+}
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{
+ if(IS_CLAUDE||!DEK)return;
+ const al=+(lsGet(AL)||60);
+ if(document.hidden){hidAt=Date.now();saveEnc();if(al===0)lockNow()}
+ else if(hidAt&&Date.now()-hidAt>=al*1000)lockNow();
+});
+addEventListener('pagehide',()=>{if(DEK)saveEnc()});
+addEventListener('keydown',e=>{if(!$('lock').hidden){if(/^[0-9]$/.test(e.key))padKey(e.key);else if(e.key==='Backspace')padKey('del')}});
+function wipeAll(){[LS,SEC,ENC,PROF,ATT,HIDE,AL].forEach(lsDel);DEK=null;rawDEK=null;items=new Map();location.reload()}
+function changePin(){
+ frm.onclick=null;onDel=null;
+ open(`<h3>تغيير رمز الدخول</h3>
+ <label class="f">الرمز الحالي<input name="o" id="cpO" type="password" inputmode="numeric" maxlength="6" dir="ltr" required></label>
+ <label class="f">الرمز الجديد (4 إلى 6 أرقام)<input name="n" id="cpN" type="password" inputmode="numeric" maxlength="6" dir="ltr" required></label>
+ <label class="f">تأكيد الرمز الجديد<input name="n2" id="cpN2" type="password" inputmode="numeric" maxlength="6" dir="ltr" required></label>
+ <div class="acts"><button class="btn pri" value="ok">تغيير</button><button class="btn" value="x">إلغاء</button></div>`,
+ async fd=>{
+  if(!/^\d{4,6}$/.test(fd.n)){ferr('الرمز الجديد من 4 إلى 6 أرقام');return false}
+  if(fd.n!==fd.n2){ferr('الرمزان الجديدان غير متطابقين');return false}
+  const sec=getSec();
+  try{await unwrap(await kekFromPin(fd.o,ub(sec.salt),sec.iter),sec.pin)}catch(e){ferr('الرمز الحالي غير صحيح');return false}
+  const salt=rnd(16);sec.salt=b64(salt);sec.len=fd.n.length;sec.pin=await wrap(await kekFromPin(fd.n,salt,sec.iter),rawDEK);setSec(sec);
+  toast('تم تغيير رمز الدخول');
+ });
 }
 
 // ---------- recovery plan ----------
@@ -616,10 +933,26 @@ document.addEventListener('click',e=>{
  if(d.dpay)return payDebtForm(items.get(d.dpay));
  if(d.f){txF=d.f;for(const b of $('txSeg').children)b.setAttribute('aria-pressed',b===t);return render()}
  if(d.s){put({...settings(),strat:d.s});return}
+ if(d.k)return padKey(d.k);
+ if(d.th){lsSet(THEME,d.th);applyTheme(true);return renderMe()}
+ if(d.o){oMode=d.o;for(const b of $('oSeg').children)b.setAttribute('aria-pressed',b===t);const i=$('oId');$('oIdL').textContent=oMode==='email'?'الإيميل':'رقم الجوال';i.type=oMode==='email'?'email':'tel';i.inputMode=oMode==='email'?'email':'tel';i.autocomplete=oMode==='email'?'email':'tel';i.placeholder=oMode==='email'?'':'05xxxxxxxx';i.value='';return i.focus()}
  switch(t.id){
   case 'fab':return txForm();
   case 'addDebt':return debtForm();
   case 'planBtn':case 'planBtn2':return openPlan();
+  case 'meBtn':return go('set');
+  case 'eyeBtn':document.body.classList.toggle('hide');return;
+  case 'logout':return lockNow().then(()=>toast('تم تسجيل الخروج'));
+  case 'chPin':return changePin();
+  case 'bioTog':{const sec=getSec();if(sec&&sec.bio){delete sec.bio;setSec(sec);toast('أُوقف الفتح بـ Face ID');return renderMe()}return bioEnable().catch(()=>{})}
+  case 'sPhDel':return saveProfile({photo:''});
+  case 'pSave':{const e=$('pErr'),name=$('pName').value.trim(),em=$('pEmail').value.trim(),phR=$('pPhone').value.trim();e.textContent='';
+   if(!name)return e.textContent='اكتب اسمك';if(em&&!okEmail(em))return e.textContent='الإيميل غير صحيح';
+   const ph=phR?normPhone(phR):'';if(phR&&!ph)return e.textContent='رقم الجوال غير صحيح';
+   if(!em&&!ph)return e.textContent='أدخل الإيميل أو رقم الجوال';
+   saveProfile({name,email:em,phone:ph||''});$('pName').blur();$('pEmail').blur();$('pPhone').blur();return toast('حُفظ الملف الشخصي')}
+  case 'forgot':frm.onclick=null;onDel=null;return open('<h3>نسيت رمز الدخول؟</h3><p class="muted" style="margin:0">بياناتك مشفّرة بالرمز، ولا يمكن لأحد فتحها بدونه، ولا حتى نحن. الحل الوحيد: حذف البيانات وإنشاء حساب جديد، ثم استيراد آخر نسخة احتياطية أخذتها.</p><div class="acts"><button class="btn pri" value="ok" style="background:var(--bad);border-color:var(--bad);color:#fff">حذف البيانات والبدء من جديد</button><button class="btn" value="x">رجوع</button></div>',()=>wipeAll());
+  case 'delAcc':frm.onclick=null;onDel=null;return open('<h3>حذف الحساب نهائياً؟</h3><p class="muted" style="margin:0">سيُحذف ملفك الشخصي ورمز الدخول وكل بياناتك المالية من هذا الجوال ولا يمكن استرجاعها. خذ نسخة احتياطية أولاً إن أردت.</p><div class="acts"><button class="btn pri" value="ok" style="background:var(--bad);border-color:var(--bad);color:#fff">نعم، احذف الحساب</button><button class="btn" value="x">إلغاء</button></div>',()=>wipeAll());
   case 'upd':{t.disabled=true;t.textContent='جارٍ التحديث…';cache();const u=location.href.split('#')[0].split('?')[0];
    Promise.allSettled([fetch(u,{cache:'reload'}),fetch(u+'?v='+Date.now(),{cache:'no-store'}),fetch('manifest.json',{cache:'reload'})]).finally(()=>{try{location.reload()}catch(_){t.disabled=false;t.textContent='تحديث الآن';toast('تعذّر التحديث، أغلق التطبيق وافتحه')}});return}
   case 'addBill':return billForm();
@@ -633,16 +966,23 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='onbPh'||t.id==='sPh'){const f=t.files&&t.files[0];t.value='';if(!f)return;readPhoto(f).then(ph=>{if(t.id==='onbPh'){oPhoto=ph;$('onbAv').innerHTML=avHTML({photo:ph})}else{saveProfile({photo:ph});toast('تم تحديث الصورة')}},err=>toast(err.message));return}
+ if(t.id==='hideDef'){lsSet(HIDE,t.checked?'1':'0');return}
+ if(t.id==='alSel'){lsSet(AL,t.value);return}
  if(t.name==='sys')put({...settings(),sys:t.value});
  else if(t.id==='efM')put({...settings(),ef:+t.value});
  else if(t.id==='thIn'){const v=Math.min(100,Math.max(0,+norm(t.value)||0));put({...settings(),th:v})}
  else if(/^pc\d$/.test(t.id)){const s=settings(),c=[...s.custom];c[+t.id[2]]=+t.value||0;put({...s,custom:c})}
 });
 $('txQ').addEventListener('input',render);
+$('onbF').addEventListener('submit',e=>{e.preventDefault();createAccount()});
 dlg.addEventListener('close',()=>{frm.onclick=null});
 
-render();
-$('sync').textContent='محفوظ على هذا الجهاز';
+applyTheme(false);
+if(lsGet(HIDE)==='1')document.body.classList.add('hide');
+if(IS_CLAUDE){render();$('sync').textContent='محفوظ على هذا الجهاز'}
+else if(hasSec())showLock();
+else{render();$('sync').textContent='غير محمي بعد';showOnb()}
 
 // ---------- account storage ----------
 (async()=>{
