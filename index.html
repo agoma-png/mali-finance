@@ -255,9 +255,10 @@ const debtDay=d=>d.due?+d.due.slice(8,10):(+d.day||1);
 const debtStart=d=>d.due?d.due.slice(0,7):realMk();
 const cnt=(n,one,two,few,many)=>n==1?one:n==2?two:(n%100>=3&&n%100<=10)?n+' '+few:n+' '+many;
 const dueDateIn=(day,m)=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,Math.min(day,dim(y,mo)))};
-const instCount=d=>{const l=debtLeft(d),i=+d.inst||0;return i>0&&l>0?Math.max(1,Math.floor(l/i+1e-9)):0};
-const instFor=d=>{const n=instCount(d);return n<=1?debtLeft(d):+d.inst};
-const lastInst=d=>{const n=instCount(d);return n?debtLeft(d)-(+d.inst)*(n-1):0};
+const schedLeft=d=>Math.max(0,debtLeft(d)-lateLeft(d));
+const instCount=d=>{const l=schedLeft(d),i=+d.inst||0;return i>0&&l>0?Math.max(1,Math.floor(l/i+1e-9)):0};
+const instFor=d=>{const n=instCount(d);return n<=1?schedLeft(d):+d.inst};
+const lastInst=d=>{const n=instCount(d);return n?schedLeft(d)-(+d.inst)*(n-1):0};
 function nextUnpaid(d){let m=debtStart(d);const lo=addM(realMk(),-12);if(m<lo)m=lo;for(let k=0;k<240;k++,m=addM(m,1))if(!debtPaidFor(d.id,m))return m;return m}
 const fmtD=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long'});
 const fmtM=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
@@ -275,7 +276,7 @@ function obligations(){
  for(const d of all('debt')){
   const pt=debtPaidFor(d.id,mk());
   if(mk()<debtStart(d)||!(+d.inst>0))continue;
-  if(!pt&&debtLeft(d)<=0)continue;
+  if(!pt&&schedLeft(d)<=0)continue;
   list.push({kind:'debt',id:d.id,name:'قسط: '+d.name,amt:pt?+pt.amt:instFor(d),day:debtDay(d),paid:!!pt});
  }
  if(mk()===realMk())for(const d of all('debt'))if(lateLeft(d)>0)list.push({kind:'late',id:d.id,name:'متأخرات: '+d.name,amt:lateLeft(d),day:0,paid:false});
@@ -328,7 +329,7 @@ function render(){
  const ds=all('debt');
  const tot=ds.reduce((a,d)=>a+debtLeft(d),0),inst=ds.filter(d=>debtLeft(d)>0).reduce((a,d)=>a+(+d.inst||0),0);
  $('debtK').innerHTML=`<div class="card"><small>إجمالي المتبقي</small><b class="num">${money(tot)}</b></div><div class="card"><small>أقساط شهرية</small><b class="num">${money(inst)}</b></div>${(()=>{const lt=ds.reduce((a,d)=>a+lateLeft(d),0);return lt>0?`<div class="card" style="grid-column:1/-1;border-color:var(--or)"><small>أقساط متأخرة</small><b class="num" style="color:var(--ord)">${money(lt)}</b></div>`:''})()}`;
- $('debtList').innerHTML=ds.length?ds.map(d=>{const paid=debtPaid(d),left=debtLeft(d),r=d.total?paid/d.total:0,ml=instCount(d),li=lastInst(d),nu=left>0&&d.inst>0?nextUnpaid(d):null,nd=nu?dueDateIn(debtDay(d),nu):null;
+ $('debtList').innerHTML=ds.length?ds.map(d=>{const paid=debtPaid(d),left=debtLeft(d),r=d.total?paid/d.total:0,ml=instCount(d),li=lastInst(d),nu=instCount(d)>0?nextUnpaid(d):null,nd=nu?dueDateIn(debtDay(d),nu):null;
   return `<div class="card"><div class="flex"><div><b>${esc(d.name)}</b> <span class="chip">${esc(d.type||'')}</span></div><button class="btn sm ghost" data-ed-debt="${esc(d.id)}">تعديل</button></div>
   <div class="flex" style="margin:8px 0 6px"><span class="muted">مدفوع <span class="num">${money(paid)}</span> من <span class="num">${money(d.total)}</span></span><b class="num">${Math.round(r*100)}%</b></div>
   <div class="bar"><i style="width:${Math.min(100,r*100)}%"></i></div>
