@@ -227,7 +227,7 @@ try{const raw=localStorage.getItem(LS);if(raw)for(const it of JSON.parse(raw))it
 const cache=()=>{try{localStorage.setItem(LS,JSON.stringify([...items.values()]))}catch(e){}};
 const all=k=>[...items.values()].filter(i=>i.kind===k);
 const settings=()=>Object.assign({id:'settings',kind:'set',sys:'503020',strat:'snow',ef:6,custom:[50,30,20]},items.get('settings')||{});
-function put(it){items.set(it.id,it);cache();if(db&&COL)db.doc(COL+'/'+it.id).set(it).catch(()=>toast('تعذّر الحفظ في الحساب، حُفظ على الجهاز'));else pend.push(['set',it]);render()}
+function put(it){items.set(it.id,it);cache();if(db&&COL)db.doc(COL+'/'+it.id).set(it).catch(()=>toast('تعذّر الحفظ في الحساب، حُفظ على الجهاز'));else pend.push(['set',it]);try{render()}catch(e){console.error(e)}}
 function del(id,silent){const old=items.get(id);if(!old)return;items.delete(id);cache();if(db&&COL)db.doc(COL+'/'+id).delete().catch(()=>{});else pend.push(['del',id]);render();return old}
 
 let cur=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()+1}})();
@@ -313,7 +313,7 @@ function render(){
 function renderSys(){
  const s=settings();
  $('sysList').innerHTML=Object.entries(SYS).map(([k,x])=>`<label><input type="radio" name="sys" value="${k}" ${s.sys===k?'checked':''}><span><b>${x.n} ${x.rec?'<span class="chip ok">موصى به</span>':''}</b><small>${x.d}</small></span></label>`).join('');
- $('customBox').innerHTML=s.sys==='custom'?`<div class="card" style="margin-top:10px"><div class="flex">${SYS.custom.b.map((b,k)=>`<label class="muted">${b[1]} <input class="pct num" type="number" inputmode="numeric" id="pc${k}" value="${+s.custom[k]||0}"></label>`).join('')}</div><small class="muted">المجموع: <span class="num">${s.custom.reduce((a,b)=>a+(+b||0),0)}%</span> (يفضّل أن يساوي 100)</small></div>`:'';
+ $('customBox').innerHTML=s.sys==='custom'?`<div class="card" style="margin-top:10px"><div class="flex">${SYS.custom.b.map((b,k)=>`<label class="muted">${b[1]} <input class="pct num" type="text" inputmode="numeric" id="pc${k}" value="${+s.custom[k]||0}"></label>`).join('')}</div><small class="muted">المجموع: <span class="num">${s.custom.reduce((a,b)=>a+(+b||0),0)}%</span> (يفضّل أن يساوي 100)</small></div>`:'';
  // steps
  const ess=all('bill').reduce((a,b)=>a+(+b.amt||0),0)+all('debt').filter(d=>debtLeft(d)>0).reduce((a,d)=>a+(+d.inst||0),0);
  const saved=all('tx').filter(t=>t.type!=='in'&&t.cat==='ادخار').reduce((a,t)=>a+(+t.amt||0),0);
@@ -342,7 +342,19 @@ function renderSys(){
 const dlg=$('dlg'),frm=$('frm');
 let onSave=null;
 function open(html,save){frm.innerHTML=html;onSave=save;dlg.showModal();const f=frm.querySelector('input:not([type=hidden])');f&&setTimeout(()=>f.focus(),50)}
-frm.addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.value==='x'){dlg.close();return}if(e.submitter?.value==='del'){onDel&&onDel();dlg.close();return}const fd=Object.fromEntries(new FormData(frm));if(onSave&&onSave(fd)!==false)dlg.close()});
+frm.noValidate=true;
+const norm=v=>String(v).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-1776).replace(/[\u066B]/g,'.').replace(/[,\u066C\s]/g,'').replace(/[^\d.\-\/]/g,'');
+function ferr(m){let p=frm.querySelector('.err');if(!p){p=document.createElement('p');p.className='err';p.style.cssText='margin:0;color:var(--bad);font-weight:700';frm.querySelector('.acts').before(p)}p.textContent=m}
+function doSave(){
+ for(const el of frm.querySelectorAll('input[inputmode]'))el.value=norm(el.value);
+ for(const el of frm.querySelectorAll('[required]'))if(!String(el.value).trim()){ferr('أكمل الحقل: '+(el.closest('label')?.firstChild?.textContent||'').trim());el.focus();return}
+ for(const el of frm.querySelectorAll('input[inputmode=decimal]'))if(el.value!==''&&!isFinite(+el.value)){ferr('اكتب رقماً صحيحاً في: '+(el.closest('label')?.firstChild?.textContent||'').trim());el.focus();return}
+ const fd=Object.fromEntries(new FormData(frm));
+ let r;try{r=onSave?onSave(fd):true}catch(err){ferr('تعذّر الحفظ: '+(err&&err.message||err));return}
+ if(r!==false)dlg.close();
+}
+frm.addEventListener('submit',e=>{e.preventDefault();doSave()});
+frm.addEventListener('click',e=>{const b=e.target.closest('button[value]');if(!b)return;e.preventDefault();if(b.value==='x')return dlg.close();if(b.value==='del'){onDel&&onDel();return dlg.close()}doSave()});
 let onDel=null;
 const opts=(arr,sel)=>arr.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
 function txForm(t){
@@ -351,7 +363,7 @@ function txForm(t){
  const build=type=>`<h3>${ex?'تعديل عملية':'عملية جديدة'}</h3>
  <div class="seg" id="tt"><button type="button" data-t="out" aria-pressed="${type!=='in'}">مصروف</button><button type="button" data-t="in" aria-pressed="${type==='in'}">دخل</button></div>
  <input type="hidden" name="type" value="${type}">
- <label class="f">المبلغ (ر.س)<input name="amt" id="fAmt" type="number" inputmode="decimal" step="0.01" min="0" required value="${esc(t.amt??'')}"></label>
+ <label class="f">المبلغ (ر.س)<input name="amt" id="fAmt" type="text" inputmode="decimal" autocomplete="off" required value="${esc(t.amt??'')}"></label>
  <div class="g2"><label class="f">التصنيف<select name="cat" id="fCat">${opts(type==='in'?INC:EXP.map(c=>c[0]),t.cat)}</select></label>
  <label class="f">التاريخ<input name="date" id="fDate" type="date" required value="${esc(t.date)}"></label></div>
  <label class="f">ملاحظة<input name="note" id="fNote" value="${esc(t.note||'')}" placeholder="اختياري"></label>
@@ -365,11 +377,11 @@ function debtForm(d){
  open(`<h3>${ex?'تعديل دين':'دين أو قرض جديد'}</h3>
  <label class="f">الاسم<input name="name" id="dName" required value="${esc(d.name||'')}" placeholder="مثال: قرض شخصي، بطاقة ائتمان، دين لأخي"></label>
  <div class="g2"><label class="f">النوع<select name="type" id="dType">${opts(['قرض بنكي','بطاقة ائتمان','تمويل سيارة','تمويل عقاري','دين شخصي','تقسيط مشتريات'],d.type)}</select></label>
- <label class="f">المبلغ الكلي<input name="total" id="dTotal" type="number" inputmode="decimal" min="0" step="0.01" required value="${esc(d.total??'')}"></label></div>
- <div class="g2"><label class="f">مدفوع سابقاً<input name="paid0" id="dPaid" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(d.paid0??0)}"></label>
- <label class="f">القسط الشهري<input name="inst" id="dInst" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(d.inst??'')}"></label></div>
- <div class="g2"><label class="f">يوم الاستحقاق<input name="day" id="dDay" type="number" min="1" max="31" value="${esc(d.day)}"></label>
- <label class="f">نسبة الفائدة % (اختياري)<input name="rate" id="dRate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(d.rate??'')}"></label></div>
+ <label class="f">المبلغ الكلي<input name="total" id="dTotal" type="text" inputmode="decimal" autocomplete="off" required value="${esc(d.total??'')}"></label></div>
+ <div class="g2"><label class="f">مدفوع سابقاً<input name="paid0" id="dPaid" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.paid0??0)}"></label>
+ <label class="f">القسط الشهري<input name="inst" id="dInst" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.inst??'')}"></label></div>
+ <div class="g2"><label class="f">يوم الاستحقاق<input name="day" id="dDay" type="text" inputmode="numeric" autocomplete="off" value="${esc(d.day)}"></label>
+ <label class="f">نسبة الفائدة % (اختياري)<input name="rate" id="dRate" type="text" inputmode="decimal" autocomplete="off" value="${esc(d.rate??'')}"></label></div>
  <div class="acts"><button class="btn pri" value="ok">حفظ</button><button class="btn" value="x" formnovalidate>إلغاء</button>${ex?'<button class="btn danger" value="del" formnovalidate>حذف</button>':''}</div>`,
  fd=>put({...d,id:d.id||uid(),kind:'debt',name:fd.name.trim(),type:fd.type,total:+fd.total,paid0:+fd.paid0||0,inst:+fd.inst||0,day:Math.min(31,Math.max(1,+fd.day||1)),rate:fd.rate===''?'':+fd.rate}));
 }
@@ -378,8 +390,8 @@ function billForm(b){
  onDel=ex?()=>{const old=del(b.id);toast('حُذف الالتزام',()=>put(old))}:null;
  open(`<h3>${ex?'تعديل التزام':'التزام شهري جديد'}</h3>
  <label class="f">الاسم<input name="name" id="bName" required value="${esc(b.name||'')}" placeholder="مثال: الإيجار، الكهرباء، اشتراك الجوال"></label>
- <div class="g2"><label class="f">المبلغ<input name="amt" id="bAmt" type="number" inputmode="decimal" min="0" step="0.01" required value="${esc(b.amt??'')}"></label>
- <label class="f">يوم الاستحقاق<input name="day" id="bDay" type="number" min="1" max="31" value="${esc(b.day)}"></label></div>
+ <div class="g2"><label class="f">المبلغ<input name="amt" id="bAmt" type="text" inputmode="decimal" autocomplete="off" required value="${esc(b.amt??'')}"></label>
+ <label class="f">يوم الاستحقاق<input name="day" id="bDay" type="text" inputmode="numeric" autocomplete="off" value="${esc(b.day)}"></label></div>
  <label class="f">التصنيف<select name="cat" id="bCat">${opts(EXP.map(c=>c[0]),b.cat)}</select></label>
  <div class="acts"><button class="btn pri" value="ok">حفظ</button><button class="btn" value="x" formnovalidate>إلغاء</button>${ex?'<button class="btn danger" value="del" formnovalidate>حذف</button>':''}</div>`,
  fd=>put({...b,id:b.id||uid(),kind:'bill',name:fd.name.trim(),amt:+fd.amt,day:Math.min(31,Math.max(1,+fd.day||1)),cat:fd.cat}));
@@ -389,7 +401,7 @@ function payDebtForm(d){
  const def=Math.min(+d.inst||debtLeft(d),debtLeft(d));
  const ds=new Date(),sameM=ds.getFullYear()===cur.y&&ds.getMonth()+1===cur.m;
  open(`<h3>دفعة على: ${esc(d.name)}</h3><p class="muted" style="margin:0">المتبقي <span class="num">${money(debtLeft(d))}</span>. تُسجَّل الدفعة كمصروف بتصنيف «أقساط وديون».</p>
- <div class="g2"><label class="f">المبلغ<input name="amt" id="pAmt" type="number" inputmode="decimal" min="0" step="0.01" required value="${def}"></label>
+ <div class="g2"><label class="f">المبلغ<input name="amt" id="pAmt" type="text" inputmode="decimal" autocomplete="off" required value="${def}"></label>
  <label class="f">التاريخ<input name="date" id="pDate" type="date" required value="${sameM?today():mk()+'-'+p2(Math.min(+d.day||1,28))}"></label></div>
  <div class="acts"><button class="btn pri" value="ok">تسجيل الدفعة</button><button class="btn" value="x" formnovalidate>إلغاء</button></div>`,
  fd=>put({id:uid(),kind:'tx',type:'out',amt:+fd.amt,cat:'أقساط وديون',date:fd.date,note:'قسط '+d.name,debtId:d.id,ts:Date.now()}));
